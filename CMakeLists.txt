@@ -52,7 +52,6 @@ target_include_directories(${NAME} PRIVATE
 target_compile_definitions(${PROJECT_NAME} PRIVATE VK_NO_PROTOTYPES)
 target_compile_features(${NAME} PRIVATE cxx_std_20)
 target_link_libraries(${NAME} PRIVATE
-        Vulkan::Vulkan
         volk
         ktx
         glfw
