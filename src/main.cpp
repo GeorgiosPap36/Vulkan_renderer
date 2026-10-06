@@ -1,16 +1,72 @@
+#include <cassert>
 #include <iostream>
+#include <vector>
 
-// TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-int main() {
-    // TIP Press <shortcut actionId="RenameElement"/> when your caret is at the <b>lang</b> variable name to see how CLion can help you rename it.
-    auto lang = "C++";
-    std::cout << "Hello and welcome to " << lang << "!\n";
+#include <vulkan/vulkan.h>
+#include <GLFW/glfw3.h>
 
-    for (int i = 1; i <= 5; i++) {
-        // TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        std::cout << "i = " << i << std::endl;
+#include "volk.h"
+
+
+static void chk(VkResult result) {
+    if (result != VK_SUCCESS) {
+        std::cerr << "Vulkan call returned an error (" << result << ")" << std::endl;
+        exit(result);
+    }
+}
+
+void createVulkanInstance(VkInstance &instance) {
+    if (!glfwInit()) {
+        std::cerr << "GLFW initialization failed!" << std::endl;
     }
 
+    chk(volkInitialize());
+
+    VkApplicationInfo appInfo {
+        .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
+        .pApplicationName = "Vulkan renderer",
+        .apiVersion = VK_API_VERSION_1_3
+    };
+
+    uint32_t instanceExtensionsCount = 0 ;
+    const char** instanceExtensions = glfwGetRequiredInstanceExtensions(&instanceExtensionsCount);
+
+    VkInstanceCreateInfo instanceCI {
+        .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+        .pApplicationInfo = &appInfo,
+        .enabledExtensionCount = instanceExtensionsCount,
+        .ppEnabledExtensionNames = instanceExtensions
+    };
+
+    chk(vkCreateInstance(&instanceCI, nullptr, &instance));
+    volkLoadInstance(instance);
+}
+
+int main(int argc, char* argv[]) {
+    std::cout << "Starting application" << std::endl;
+
+    VkInstance instance;
+    createVulkanInstance(instance);
+
+    uint32_t deviceCount { 0 };
+    chk(vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr));
+    std::cout << "Found: " << deviceCount << " devices" << std::endl;
+    std::vector<VkPhysicalDevice> devices(deviceCount);
+    chk(vkEnumeratePhysicalDevices(instance, &deviceCount, devices.data()));
+
+    uint32_t deviceIndex{ 0 };
+    if (argc > 1) {
+        deviceIndex = std::stoi(argv[1]);
+        assert(deviceIndex < deviceCount);
+    }
+
+    VkPhysicalDeviceProperties2 deviceProperties {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2
+    };
+    vkGetPhysicalDeviceProperties2(devices[deviceIndex], &deviceProperties);
+    std::cout << "Selected device: " << deviceProperties.properties.deviceName <<  std::endl;
+
+    glfwTerminate();
+
     return 0;
-    // TIP See CLion help at <a href="https://www.jetbrains.com/help/clion/">jetbrains.com/help/clion/</a>. Also, you can try interactive lessons for CLion by selecting 'Help | Learn IDE Features' from the main menu.
 }
