@@ -58,6 +58,7 @@ void createVulkanInstance(VkInstance &instance) {
 
 void chooseDeviceAndQueue(VkInstance instance, VkSurfaceKHR surface, VkDevice &device, VkQueue &queue, std::vector<VkPhysicalDevice> &devices,
     VkSurfaceCapabilitiesKHR &surfaceCaps, const uint32_t deviceIndex) {
+
     // Choose physical device
     uint32_t deviceCount = 0;
     chk(vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr));
@@ -173,6 +174,42 @@ void createWindowAndSurface(VkInstance instance, GLFWwindow* &window, VkSurfaceK
 }
 
 
+void createSwapChain(VkSurfaceKHR surface, VkDevice device, VkSurfaceCapabilitiesKHR surfaceCaps,
+    VkSwapchainKHR &swapChain, std::vector<VkImage> &swapChainImages, std::vector<VkImageView> &swapChainImageViews) {
+
+    VkExtent2D swapChainExtent = surfaceCaps.currentExtent;
+    if (surfaceCaps.currentExtent.width == 0xFFFFFFFF) {
+        swapChainExtent = {
+            .width = static_cast<uint32_t>(WIDTH),
+            .height = static_cast<uint32_t>(HEIGHT)
+        };
+    }
+
+    const VkFormat imageFormat = VK_FORMAT_B8G8R8A8_SRGB;
+    const VkSwapchainCreateInfoKHR swapChainCI {
+        .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
+        .surface = surface,
+        .minImageCount = surfaceCaps.minImageCount,
+        .imageFormat = imageFormat,
+        .imageColorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR,
+        .imageExtent {.width = swapChainExtent.width, .height = swapChainExtent.height},
+        .imageArrayLayers = 1,
+        .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+        .preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
+        .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+        .presentMode = VK_PRESENT_MODE_FIFO_KHR
+    };
+
+    chk(vkCreateSwapchainKHR(device, &swapChainCI, nullptr, &swapChain));
+
+    uint32_t imageCount = 0;
+    chk(vkGetSwapchainImagesKHR(device, swapChain, &imageCount, nullptr));
+
+    swapChainImages.resize(imageCount);
+    chk(vkGetSwapchainImagesKHR(device, swapChain, &imageCount, swapChainImages.data()));
+    swapChainImageViews.resize(imageCount);
+}
+
 int main() {
     std::cout << "Starting application" << std::endl;
 
@@ -190,8 +227,16 @@ int main() {
     VkSurfaceCapabilitiesKHR surfaceCaps {};
     chooseDeviceAndQueue(instance, surface, device, queue, devices, surfaceCaps, deviceIndex);
 
+    std::cout << surfaceCaps.currentExtent.width << ", " << surfaceCaps.currentExtent.height << ", "  << surfaceCaps.minImageCount << std::endl;
+
     VmaAllocator allocator;
     createVmaAllocator(instance, device, devices[deviceIndex], allocator);
+
+    VkSwapchainKHR swapChain;
+    std::vector<VkImage> swapChainImages;
+    std::vector<VkImageView> swapChainImageViews;
+    createSwapChain(surface, device, surfaceCaps, swapChain, swapChainImages, swapChainImageViews);
+
 
     glfwTerminate();
 
