@@ -278,13 +278,11 @@ void createDepthAttachment(VkPhysicalDevice physicalDevice, VkDevice device, Vma
     chk(vkCreateImageView(device, &depthImageViewCI, nullptr, &depthImageView));
 }
 
-void loadObj(VmaAllocator allocator, std::vector<Vertex> &vertices, std::vector<uint16_t> &indices, VkBuffer &vBuffer) {
+void loadObj(VmaAllocator allocator, std::vector<Vertex> &vertices, std::vector<uint16_t> &indices, VkBuffer &vBuffer, const char* objPath) {
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> materials;
-    chk(tinyobj::LoadObj(&attrib, &shapes, &materials, nullptr, nullptr, "assets/models/suzanne.obj"));
-
-    const VkDeviceSize indexCount = shapes[0].mesh.indices.size();
+    chk(tinyobj::LoadObj(&attrib, &shapes, &materials, nullptr, nullptr, objPath));
 
     for (auto& index : shapes[0].mesh.indices) {
         Vertex v {
@@ -310,7 +308,6 @@ void loadObj(VmaAllocator allocator, std::vector<Vertex> &vertices, std::vector<
     };
 
     VmaAllocation vBufferAllocation;
-
     VmaAllocationInfo vBufferAllocInfo {};
     chk(vmaCreateBuffer(allocator, &bufferCI, &vBufferAllocCI, &vBuffer, &vBufferAllocation, &vBufferAllocInfo));
 
@@ -411,7 +408,8 @@ int main() {
     std::vector<Vertex> vertices {};
     std::vector<uint16_t> indices {};
     VkBuffer vBuffer;
-    loadObj(allocator, vertices, indices, vBuffer);
+    loadObj(allocator, vertices, indices, vBuffer, "../assets/models/suzanne.obj");
+    std::cout << "Vertices: " << vertices.size() << ", Indices: " << indices.size() << std::endl;
 
     std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> shaderDataBuffers {};
     createShaderBuffers(device, allocator, shaderDataBuffers);
@@ -424,8 +422,6 @@ int main() {
     VkCommandPool commandPool;
     std::array<VkCommandBuffer, MAX_FRAMES_IN_FLIGHT> commandBuffers {};
     createCommandPool(device, queueFamily, commandBuffers, commandPool);
-
-
 
     glfwTerminate();
 
