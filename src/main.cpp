@@ -4,16 +4,45 @@
 
 #include <vulkan/vulkan.h>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
 
-#include "volk.h"
+#include <volk.h>
+
+#define TINYOBJLOADER_IMPLEMENTATION
+#include <tiny_obj_loader.h>
 
 #define VMA_IMPLEMENTATION
-#include "vk_mem_alloc.h"
+#include <vk_mem_alloc.h>
 
 
-const uint32_t WIDTH = 1280;
-const uint32_t HEIGHT = 720;
+
+
+constexpr uint32_t WIDTH = 1280;
+constexpr uint32_t HEIGHT = 720;
 const char* WINDOW_TITLE = "Vulkan Renderer";
+
+constexpr uint32_t MAX_FRAMES_IN_FLIGHT = 2;
+
+struct Vertex {
+    glm::vec3 pos;
+    glm::vec3 normal;
+    glm::vec2 uv;
+};
+
+struct ShaderData {
+    glm::mat4 projection;
+    glm::mat4 view;
+    glm::mat4 model[3];
+    glm::vec4 lightPos{ 0.0f, -10.0f, 10.0f, 0.0f };
+    uint32_t selected{1};
+} shaderData{};
+
+struct ShaderDataBuffer {
+    VmaAllocation allocation{ VK_NULL_HANDLE };
+    VmaAllocationInfo allocationInfo{};
+    VkBuffer buffer{ VK_NULL_HANDLE };
+    VkDeviceAddress deviceAddress{};
+};
 
 static void chk(const VkResult result) {
     if (result != VK_SUCCESS) {
@@ -57,7 +86,7 @@ void createVulkanInstance(VkInstance &instance) {
 }
 
 void chooseDeviceAndQueue(VkInstance instance, VkSurfaceKHR surface, VkDevice &device, VkQueue &queue, std::vector<VkPhysicalDevice> &devices,
-    VkSurfaceCapabilitiesKHR &surfaceCaps, const uint32_t deviceIndex) {
+    VkSurfaceCapabilitiesKHR &surfaceCaps, const uint32_t deviceIndex, uint32_t &queueFamily) {
 
     // Choose physical device
     uint32_t deviceCount = 0;
@@ -82,7 +111,6 @@ void chooseDeviceAndQueue(VkInstance instance, VkSurfaceKHR surface, VkDevice &d
     vkGetPhysicalDeviceQueueFamilyProperties(devices[deviceIndex], &queueFamilyCount, nullptr);
     std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
     vkGetPhysicalDeviceQueueFamilyProperties(devices[deviceIndex], &queueFamilyCount, queueFamilies.data());
-    uint32_t queueFamily = 0;
 
     // Find the first queueFamily, in our device, that supports graphics and compute operations
     const VkQueueFlags requiredFlags = VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT;
@@ -173,7 +201,6 @@ void createWindowAndSurface(VkInstance instance, GLFWwindow* &window, VkSurfaceK
     chk(glfwCreateWindowSurface(instance, window, nullptr, &surface));
 }
 
-
 void createSwapChain(VkSurfaceKHR surface, VkDevice device, VkSurfaceCapabilitiesKHR surfaceCaps,
     VkSwapchainKHR &swapChain, std::vector<VkImage> &swapChainImages, std::vector<VkImageView> &swapChainImageViews) {
 
@@ -251,6 +278,104 @@ void createDepthAttachment(VkPhysicalDevice physicalDevice, VkDevice device, Vma
     chk(vkCreateImageView(device, &depthImageViewCI, nullptr, &depthImageView));
 }
 
+void loadObj(VmaAllocator allocator, std::vector<Vertex> &vertices, std::vector<uint16_t> &indices, VkBuffer &vBuffer) {
+    tinyobj::attrib_t attrib;
+    std::vector<tinyobj::shape_t> shapes;
+    std::vector<tinyobj::material_t> materials;
+    chk(tinyobj::LoadObj(&attrib, &shapes, &materials, nullptr, nullptr, "assets/models/suzanne.obj"));
+
+    const VkDeviceSize indexCount = shapes[0].mesh.indices.size();
+
+    for (auto& index : shapes[0].mesh.indices) {
+        Vertex v {
+            .pos = { attrib.vertices[index.vertex_index * 3], -attrib.vertices[index.vertex_index * 3 + 1], attrib.vertices[index.vertex_index * 3 + 2] },
+            .normal = { attrib.normals[index.normal_index * 3], -attrib.normals[index.normal_index * 3 + 1], attrib.normals[index.normal_index * 3 + 2] },
+            .uv = { attrib.texcoords[index.texcoord_index * 2], 1.0 - attrib.texcoords[index.texcoord_index * 2 + 1] }
+        };
+        vertices.push_back(v);
+        indices.push_back(indices.size());
+    }
+
+    VkDeviceSize vBufferSize = sizeof(Vertex) * vertices.size();
+    VkDeviceSize iBufferSize = sizeof(uint16_t) * indices.size();
+    VkBufferCreateInfo bufferCI {
+        .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+        .size = vBufferSize + iBufferSize,
+        .usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT
+    };
+
+    VmaAllocationCreateInfo vBufferAllocCI {
+        .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_HOST_ACCESS_ALLOW_TRANSFER_INSTEAD_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,
+        .usage = VMA_MEMORY_USAGE_AUTO
+    };
+
+    VmaAllocation vBufferAllocation;
+
+    VmaAllocationInfo vBufferAllocInfo {};
+    chk(vmaCreateBuffer(allocator, &bufferCI, &vBufferAllocCI, &vBuffer, &vBufferAllocation, &vBufferAllocInfo));
+
+    memcpy(vBufferAllocInfo.pMappedData, vertices.data(), vBufferSize);
+    memcpy(static_cast<char*>(vBufferAllocInfo.pMappedData) + vBufferSize, indices.data(), iBufferSize);
+}
+
+void createCommandPool(VkDevice device, uint32_t queueFamily, std::array<VkCommandBuffer, MAX_FRAMES_IN_FLIGHT> &commandBuffers, VkCommandPool &commandPool) {
+    VkCommandPoolCreateInfo commandPoolCI{
+        .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+        .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
+        .queueFamilyIndex = queueFamily
+    };
+    chk(vkCreateCommandPool(device, &commandPoolCI, nullptr, &commandPool));
+
+    VkCommandBufferAllocateInfo cbAllocCI{
+        .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+        .commandPool = commandPool,
+        .commandBufferCount = MAX_FRAMES_IN_FLIGHT
+    };
+    chk(vkAllocateCommandBuffers(device, &cbAllocCI, commandBuffers.data()));
+}
+
+void createFencesAndSemaphores(VkDevice device, std::vector<VkImage> swapChainImages,
+    std::array<VkFence, MAX_FRAMES_IN_FLIGHT> &fences, std::array<VkSemaphore, MAX_FRAMES_IN_FLIGHT> &imageAcquiredSemaphores, std::vector<VkSemaphore> &renderCompleteSemaphores) {
+
+    VkSemaphoreCreateInfo semaphoreCI{
+        .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO
+    };
+    VkFenceCreateInfo fenceCI{
+        .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+        .flags = VK_FENCE_CREATE_SIGNALED_BIT
+    };
+    for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+        chk(vkCreateFence(device, &fenceCI, nullptr, &fences[i]));
+        chk(vkCreateSemaphore(device, &semaphoreCI, nullptr, &imageAcquiredSemaphores[i]));
+    }
+    renderCompleteSemaphores.resize(swapChainImages.size());
+    for (auto& semaphore : renderCompleteSemaphores) {
+        chk(vkCreateSemaphore(device, &semaphoreCI, nullptr, &semaphore));
+    }
+}
+
+void createShaderBuffers(VkDevice device, VmaAllocator allocator, std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> &shaderDataBuffers) {
+
+    for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+        VkBufferCreateInfo uBufferCI{
+            .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+            .size = sizeof(ShaderData),
+            .usage = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT
+        };
+        VmaAllocationCreateInfo uBufferAllocCI{
+            .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_HOST_ACCESS_ALLOW_TRANSFER_INSTEAD_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,
+            .usage = VMA_MEMORY_USAGE_AUTO
+        };
+        chk(vmaCreateBuffer(allocator, &uBufferCI, &uBufferAllocCI, &shaderDataBuffers[i].buffer, &shaderDataBuffers[i].allocation, &shaderDataBuffers[i].allocationInfo));
+
+        VkBufferDeviceAddressInfo uBufferBdaInfo{
+            .sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO,
+            .buffer = shaderDataBuffers[i].buffer
+        };
+        shaderDataBuffers[i].deviceAddress = vkGetBufferDeviceAddress(device, &uBufferBdaInfo);
+    }
+}
+
 int main() {
     std::cout << "Starting application" << std::endl;
 
@@ -266,7 +391,8 @@ int main() {
     VkDevice device;
     VkQueue queue;
     VkSurfaceCapabilitiesKHR surfaceCaps {};
-    chooseDeviceAndQueue(instance, surface, device, queue, devices, surfaceCaps, deviceIndex);
+    uint32_t queueFamily = 0;
+    chooseDeviceAndQueue(instance, surface, device, queue, devices, surfaceCaps, deviceIndex, queueFamily);
 
     VmaAllocator allocator;
     createVmaAllocator(instance, device, devices[deviceIndex], allocator);
@@ -280,11 +406,24 @@ int main() {
     VkFormat depthFormat = VK_FORMAT_UNDEFINED;
     VkImageView depthImageView;
     VmaAllocation depthImageAllocation;
-
     createDepthAttachment(devices[deviceIndex], device, allocator, depthImage, depthFormat, depthImageView, depthImageAllocation);
 
+    std::vector<Vertex> vertices {};
+    std::vector<uint16_t> indices {};
+    VkBuffer vBuffer;
+    loadObj(allocator, vertices, indices, vBuffer);
 
+    std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> shaderDataBuffers {};
+    createShaderBuffers(device, allocator, shaderDataBuffers);
 
+    std::array<VkFence, MAX_FRAMES_IN_FLIGHT> fences {};
+    std::array<VkSemaphore, MAX_FRAMES_IN_FLIGHT> imageAcquiredSemaphores {};
+    std::vector<VkSemaphore> renderCompleteSemaphores;
+    createFencesAndSemaphores(device, swapChainImages, fences, imageAcquiredSemaphores, renderCompleteSemaphores);
+
+    VkCommandPool commandPool;
+    std::array<VkCommandBuffer, MAX_FRAMES_IN_FLIGHT> commandBuffers {};
+    createCommandPool(device, queueFamily, commandBuffers, commandPool);
 
 
 
