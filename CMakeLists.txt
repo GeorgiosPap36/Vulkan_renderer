@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Vulkan REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
+find_package(slang CONFIG REQUIRED)
 
 # KTX
 set(KTX_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/ktx)
@@ -56,4 +57,5 @@ target_link_libraries(${NAME} PRIVATE
         ktx
         glfw
         glm::glm
+        slang::slang
 )

@@ -17,6 +17,8 @@
 #include <ktx.h>
 #include <ktxvulkan.h>
 
+#include "slang/slang.h"
+#include "slang/slang-com-ptr.h"
 
 
 constexpr uint32_t WIDTH = 1280;
@@ -573,6 +575,49 @@ void createTextureDescriptors(VkDevice device, std::vector<VkDescriptorImageInfo
     vkUpdateDescriptorSets(device, 1, &writeDescSet, 0, nullptr);
 }
 
+void loadShader(VkDevice device, Slang::ComPtr<slang::IGlobalSession> &slangGlobalSession, const char* shaderPath) {
+    slang::createGlobalSession(slangGlobalSession.writeRef());
+    auto slangTargets{
+        std::to_array<slang::TargetDesc>({
+            {
+                .format = SLANG_SPIRV,
+                .profile = slangGlobalSession->findProfile("spirv_1_4")
+            }
+        })
+    };
+    auto slangOptions{
+        std::to_array<slang::CompilerOptionEntry>({
+            {
+                slang::CompilerOptionName::EmitSpirvDirectly,
+                {slang::CompilerOptionValueKind::Int, 1}
+            }
+        })
+    };
+    slang::SessionDesc slangSessionDesc{
+        .targets = slangTargets.data(),
+        .targetCount = static_cast<SlangInt>(slangTargets.size()),
+        .defaultMatrixLayoutMode = SLANG_MATRIX_LAYOUT_COLUMN_MAJOR,
+        .compilerOptionEntries = slangOptions.data(),
+        .compilerOptionEntryCount = static_cast<uint32_t>(slangOptions.size())
+    };
+    Slang::ComPtr<slang::ISession> slangSession;
+    slangGlobalSession->createSession(slangSessionDesc, slangSession.writeRef());
+
+    Slang::ComPtr<slang::IModule> slangModule{
+        slangSession->loadModuleFromSource("triangle", shaderPath, nullptr, nullptr)
+    };
+    Slang::ComPtr<ISlangBlob> spirv;
+    slangModule->getTargetCode(0, spirv.writeRef());
+
+    VkShaderModuleCreateInfo shaderModuleCI{
+        .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+        .codeSize = spirv->getBufferSize(),
+        .pCode = (uint32_t*)spirv->getBufferPointer()
+    };
+    VkShaderModule shaderModule{};
+    chk(vkCreateShaderModule(device, &shaderModuleCI, nullptr, &shaderModule));
+}
+
 int main() {
     std::cout << "Starting application" << std::endl;
 
@@ -630,6 +675,10 @@ int main() {
     VkDescriptorSet descriptorSetTex;
     loadTextures(device, queue, allocator, commandPool, textureDescriptors, textures);
     createTextureDescriptors(device, textureDescriptors, textures, descriptorPool, descriptorSetLayoutTex, descriptorSetTex);
+
+    Slang::ComPtr<slang::IGlobalSession> slangGlobalSession;
+    loadShader(device, slangGlobalSession, "../shaders/TestShader.slang");
+
     glfwTerminate();
 
     return 0;
