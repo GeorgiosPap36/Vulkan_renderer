@@ -41,6 +41,19 @@ target_link_libraries(volk PUBLIC Vulkan::Vulkan)
 # Application
 set(SOURCES
         src/main.cpp
+        src/VulkanRenderer/VulkanRenderer.cpp
+        src/VulkanRenderer/Helper/HelperMethods.cpp
+        src/VulkanRenderer/Device.cpp
+        src/VulkanRenderer/WindowSurface.cpp
+        src/VulkanRenderer/SwapChain.cpp
+        src/VulkanRenderer/DepthAttachment.cpp
+        src/VulkanRenderer/SynchronizationObjects.cpp
+        src/VulkanRenderer/CommandPool.cpp
+        src/VulkanRenderer/GraphicsPipeline.cpp
+        src/VulkanRenderer/VulkanInstance.cpp
+        src/VulkanRenderer/Allocator.cpp
+        src/Shaders/Shader.cpp
+        src/Model/Model.cpp
 )
 
 add_executable(${NAME} ${SOURCES})
