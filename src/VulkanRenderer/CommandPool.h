@@ -8,7 +8,7 @@
 
 #include "VulkanConfig.h"
 #include "../Shaders/Shader.h"
-#include "../Shaders/ShaderTypes.h"
+#include "ShaderStructs.h"
 
 #include "Helper/HelperMethods.h"
 

@@ -38,10 +38,19 @@ int main() {
         "../assets/models/suzanne/suzanne.obj"
     );
 
+    vulkanRenderer.slangContext.createSlangSession();
+
     Shader shader;
-    shader.createShaderBuffers(
-      vulkanRenderer.device.device,
-      vulkanRenderer.allocator.allocator
+    shader.loadShader(
+        vulkanRenderer.device.device,
+        vulkanRenderer.slangContext.slangSession,
+        "../shaders/TestShader.slang"
+    );
+
+    vulkanRenderer.slangContext.createShaderBuffers(
+        vulkanRenderer.device.device,
+        vulkanRenderer.allocator.allocator,
+        sizeof(Shader::shaderData)
     );
 
     vulkanRenderer.syncObjects.createFencesAndSemaphores(
@@ -77,11 +86,6 @@ int main() {
     );
     model.createTextureDescriptors(vulkanRenderer.device.device);
 
-    shader.loadShader(
-        vulkanRenderer.device.device,
-        "../shaders/TestShader.slang"
-    );
-
     vulkanRenderer.graphicsPipeline.createGraphicsPipeline(
         vulkanRenderer.device.device,
         vulkanRenderer.swapChain.imageFormat,
@@ -104,6 +108,7 @@ int main() {
         );
 
         shader.updateShaderData(
+            vulkanRenderer.slangContext.shaderDataBuffers,
             vulkanRenderer.syncObjects.frameIndex,
             camPos
         );
@@ -120,7 +125,7 @@ int main() {
             model.vBufferSize,
             model.indices.size(),
             model.descriptorSetTex,
-            shader.shaderDataBuffers[vulkanRenderer.syncObjects.frameIndex]
+            vulkanRenderer.slangContext.shaderDataBuffers[vulkanRenderer.syncObjects.frameIndex]
         );
 
         vulkanRenderer.commandPool.submitCommands(

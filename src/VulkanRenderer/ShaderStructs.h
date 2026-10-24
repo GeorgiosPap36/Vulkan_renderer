@@ -2,7 +2,7 @@
 
 #include <vulkan/vulkan.h>
 
-#include "../VulkanRenderer/Allocator.h"
+#include "vk_mem_alloc.h"
 
 struct ShaderDataBuffer {
     VmaAllocation allocation = VK_NULL_HANDLE;

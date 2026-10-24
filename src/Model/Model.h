@@ -50,6 +50,7 @@ public:
     void loadObj(VmaAllocator allocator, const char* objPath);
     void loadTextures(VkDevice device, VkQueue queue, VmaAllocator allocator, VkCommandPool commandPool, const char* texturePath);
 
+    // TODO: This could be moved
     void createTextureDescriptors(VkDevice device);
 };
 

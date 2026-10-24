@@ -54,6 +54,7 @@ set(SOURCES
         src/VulkanRenderer/Allocator.cpp
         src/Shaders/Shader.cpp
         src/Model/Model.cpp
+        src/VulkanRenderer/SlangContext.cpp
 )
 
 add_executable(${NAME} ${SOURCES})

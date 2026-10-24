@@ -23,7 +23,7 @@ void VulkanRenderer::cleanUp(const Shader &shader, const Model &model) {
     for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
         vkDestroyFence(device.device, syncObjects.fences[i], nullptr);
         vkDestroySemaphore(device.device, syncObjects.imageAcquiredSemaphores[i], nullptr);
-        vmaDestroyBuffer(allocator.allocator, shader.shaderDataBuffers[i].buffer, shader.shaderDataBuffers[i].allocation);
+        vmaDestroyBuffer(allocator.allocator, slangContext.shaderDataBuffers[i].buffer, slangContext.shaderDataBuffers[i].allocation);
     }
 
     // Destroy render semaphores

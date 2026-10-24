@@ -7,6 +7,7 @@
 #include "Allocator.h"
 #include "DepthAttachment.h"
 #include "SwapChain.h"
+#include "SlangContext.h"
 #include "SynchronizationObjects.h"
 #include "CommandPool.h"
 #include "GraphicsPipeline.h"
@@ -22,6 +23,7 @@ public:
     Allocator allocator;
     DepthAttachment depthAttachment;
     SwapChain swapChain;
+    SlangContext slangContext;
     SynchronizationObjects syncObjects;
     CommandPool commandPool;
     GraphicsPipeline graphicsPipeline;

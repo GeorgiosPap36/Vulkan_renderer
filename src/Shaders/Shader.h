@@ -1,6 +1,8 @@
 #ifndef VULKAN_RENDERER_SHADER_H
 #define VULKAN_RENDERER_SHADER_H
 
+#include <volk.h>
+
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -8,9 +10,8 @@
 #include "slang/slang.h"
 #include "slang/slang-com-ptr.h"
 
-#include "ShaderTypes.h"
+#include "../VulkanRenderer/ShaderStructs.h"
 #include "../VulkanRenderer/VulkanConfig.h"
-#include "../VulkanRenderer/Allocator.h"
 #include "../VulkanRenderer/Helper/HelperMethods.h"
 
 
@@ -26,14 +27,11 @@ class Shader {
 
 public:
     ShaderData shaderData {};
-    std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> shaderDataBuffers {};
-    Slang::ComPtr<slang::IGlobalSession> slangGlobalSession;
     VkShaderModule shaderModule = VK_NULL_HANDLE;
 
-    void createShaderBuffers(const VkDevice &device, const VmaAllocator &allocator);
-    void loadShader(const VkDevice &device, const char* shaderPath);
+    void loadShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath);
 
-    void updateShaderData(uint32_t frameIndex, glm::vec3 camPos);
+    void updateShaderData(const std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> &shaderDataBuffers, uint32_t frameIndex, glm::vec3 camPos);
 };
 
 
