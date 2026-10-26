@@ -9,8 +9,8 @@
 
 #include "vk_mem_alloc.h"
 
-#include "VulkanConfig.h"
-#include "Helper/HelperMethods.h"
+#include "../VulkanConfig.h"
+#include "../Helper/HelperMethods.h"
 
 class SwapChain {
 

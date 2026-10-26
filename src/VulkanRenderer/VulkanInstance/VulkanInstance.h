@@ -7,7 +7,8 @@
 
 #include <volk.h>
 
-#include "Helper/HelperMethods.h"
+#include "../Helper/HelperMethods.h"
+#include "../VulkanConfig.h"
 
 class VulkanInstance {
 
@@ -17,7 +18,7 @@ public:
 
     VulkanInstance();
 
-    void createVulkanInstance(bool enableValidationLayers);
+    void createVulkanInstance();
 
 private:
     static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity, VkDebugUtilsMessageTypeFlagsEXT messageType, const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData, void* pUserData);

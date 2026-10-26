@@ -8,7 +8,7 @@
 
 #include <volk.h>
 
-#include "../VulkanRenderer/Helper/HelperMethods.h"
+#include "../Helper/HelperMethods.h"
 
 class Device {
 

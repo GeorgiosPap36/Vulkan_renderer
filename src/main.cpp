@@ -5,7 +5,7 @@ int main() {
 
     VulkanRenderer vulkanRenderer;
 
-    vulkanRenderer.vulkanInstance.createVulkanInstance(true);
+    vulkanRenderer.vulkanInstance.createVulkanInstance();
 
     vulkanRenderer.windowSurface.createWindowAndSurface(vulkanRenderer.vulkanInstance.instance);
 
@@ -32,25 +32,41 @@ int main() {
         vulkanRenderer.allocator.allocator
     );
 
+    std::vector<Shader> shaders;
+    std::vector<Model> models;
+
     Model model;
     model.loadObj(
         vulkanRenderer.allocator.allocator,
         "../assets/models/suzanne/suzanne.obj"
     );
+    // model.createCube(
+    //     vulkanRenderer.allocator.allocator,
+    //     glm::vec3(-0.5f),
+    //     glm::vec3(0.5f)
+    // );
+    // model.createTriangle(
+    //     vulkanRenderer.allocator.allocator,
+    //     glm::vec3(-0.5, 0, 0),
+    //     glm::vec3(0, -1, 0),
+    //     glm::vec3(0.5, 0, 0),
+    //     glm::vec3(0, 0, -1)
+    // );
+    models.push_back(model);
 
     vulkanRenderer.slangContext.createSlangSession();
 
-    Shader shader;
-    shader.loadShader(
+    TutorialShader tutorialShader(
         vulkanRenderer.device.device,
         vulkanRenderer.slangContext.slangSession,
         "../shaders/TestShader.slang"
     );
+    shaders.push_back(tutorialShader);
 
     vulkanRenderer.slangContext.createShaderBuffers(
         vulkanRenderer.device.device,
         vulkanRenderer.allocator.allocator,
-        sizeof(Shader::shaderData)
+        sizeof(TutorialShader::shaderData)
     );
 
     vulkanRenderer.syncObjects.createFencesAndSemaphores(
@@ -84,14 +100,22 @@ int main() {
         vulkanRenderer.commandPool.commandPool,
         "../assets/models/suzanne/suzanne2.ktx"
     );
-    model.createTextureDescriptors(vulkanRenderer.device.device);
+
+    vulkanRenderer.graphicsPipeline.createDescriptorSetLayout(
+        vulkanRenderer.device.device,
+        static_cast<uint32_t>(model.textures.size())
+    );
+
+    model.createTextureDescriptors(
+        vulkanRenderer.device.device,
+        vulkanRenderer.graphicsPipeline.descriptorSetLayoutTex
+    );
 
     vulkanRenderer.graphicsPipeline.createGraphicsPipeline(
         vulkanRenderer.device.device,
         vulkanRenderer.swapChain.imageFormat,
         vulkanRenderer.depthAttachment.depthFormat,
-        model.descriptorSetLayoutTex,
-        shader.shaderModule
+        tutorialShader.shaderModule
     );
 
     glm::vec3 camPos { 0.0f, 0.0f, -6.0f };
@@ -107,7 +131,7 @@ int main() {
             vulkanRenderer.syncObjects.imageAcquiredSemaphores[vulkanRenderer.syncObjects.frameIndex]
         );
 
-        shader.updateShaderData(
+        tutorialShader.updateShaderData(
             vulkanRenderer.slangContext.shaderDataBuffers,
             vulkanRenderer.syncObjects.frameIndex,
             camPos
@@ -119,14 +143,27 @@ int main() {
             vulkanRenderer.swapChain.swapChainImageViews[vulkanRenderer.swapChain.imageIndex],
             vulkanRenderer.depthAttachment.depthImage,
             vulkanRenderer.depthAttachment.depthImageView,
+
             vulkanRenderer.graphicsPipeline.pipeline,
             vulkanRenderer.graphicsPipeline.pipelineLayout,
             model.vBuffer,
             model.vBufferSize,
             model.indices.size(),
             model.descriptorSetTex,
+
             vulkanRenderer.slangContext.shaderDataBuffers[vulkanRenderer.syncObjects.frameIndex]
         );
+
+        // vulkanRenderer.commandPool.recordCommands(
+        //     vulkanRenderer.syncObjects.frameIndex,
+        //     vulkanRenderer.swapChain.swapChainImages[vulkanRenderer.swapChain.imageIndex],
+        //     vulkanRenderer.swapChain.swapChainImageViews[vulkanRenderer.swapChain.imageIndex],
+        //     vulkanRenderer.depthAttachment.depthImage,
+        //     vulkanRenderer.depthAttachment.depthImageView,
+        //     shaders,
+        //     models,
+        //     vulkanRenderer.slangContext.shaderDataBuffers[vulkanRenderer.syncObjects.frameIndex]
+        // );
 
         vulkanRenderer.commandPool.submitCommands(
             vulkanRenderer.syncObjects.frameIndex,
@@ -165,7 +202,7 @@ int main() {
         glfwPollEvents();
     }
 
-    vulkanRenderer.cleanUp(shader, model);
+    vulkanRenderer.cleanUp(tutorialShader, model);
 
 
     return 0;

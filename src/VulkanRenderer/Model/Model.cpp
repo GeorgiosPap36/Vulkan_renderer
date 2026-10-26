@@ -1,6 +1,8 @@
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "Model.h"
 
+#include <complex>
+
 void Model::loadObj(VmaAllocator allocator, const char* objPath) {
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
@@ -19,6 +21,102 @@ void Model::loadObj(VmaAllocator allocator, const char* objPath) {
 
     std::cout << "Loaded model from path: " << objPath << "\n Vertices: " << vertices.size() << ", Indices: " << indices.size() << std::endl;
 
+    allocateMemory(allocator);
+}
+
+void Model::createTriangle(VmaAllocator allocator, glm::vec3 v1, glm::vec3 v2, glm::vec3 v3, glm::vec3 normal) {
+    auto addVertex = [&](glm::vec3 pos, glm::vec2 uv) {
+        Vertex v {
+            .pos = pos,
+            .normal = normal,
+            .uv = uv
+        };
+        vertices.push_back(v);
+        indices.push_back(indices.size());
+    };
+
+    addVertex(v1, glm::vec2(0.0f, 0.0f));
+    addVertex(v2, glm::vec2(1.0f, 0.0f));
+    addVertex(v3, glm::vec2(0.0f, 1.0f));
+
+    std::cout << "Created triangle with vertices: " << glm::to_string(v1) << ", " << glm::to_string(v2) << ", " << glm::to_string(v3) << std::endl;
+
+    allocateMemory(allocator);
+}
+
+void Model::createCube(VmaAllocator allocator, glm::vec3 v1, glm::vec3 v2) {
+
+    glm::vec3 min = glm::min(v1, v2);
+    glm::vec3 max = glm::max(v1, v2);
+
+    float x0 = min.x, x1 = max.x;
+    float y0 = min.y, y1 = max.y;
+    float z0 = min.z, z1 = max.z;
+
+    auto addVertex = [&](glm::vec3 pos, glm::vec3 normal, glm::vec2 uv) {
+        Vertex v {
+            .pos = pos,
+            .normal = normal,
+            .uv = uv
+        };
+        vertices.push_back(v);
+        indices.push_back(indices.size());
+    };
+
+    // Front Face
+    addVertex({x0, y0, z1}, {0, 0, 1}, {0, 0});
+    addVertex({x1, y0, z1}, {0, 0, 1}, {1, 0});
+    addVertex({x1, y1, z1}, {0, 0, 1}, {1, 1});
+    addVertex({x0, y0, z1}, {0, 0, 1}, {0, 0});
+    addVertex({x1, y1, z1}, {0, 0, 1}, {1, 1});
+    addVertex({x0, y1, z1}, {0, 0, 1}, {0, 1});
+
+    // Back Face
+    addVertex({x1, y0, z0}, {0, 0, -1}, {0, 0});
+    addVertex({x0, y0, z0}, {0, 0, -1}, {1, 0});
+    addVertex({x0, y1, z0}, {0, 0, -1}, {1, 1});
+    addVertex({x1, y0, z0}, {0, 0, -1}, {0, 0});
+    addVertex({x0, y1, z0}, {0, 0, -1}, {1, 1});
+    addVertex({x1, y1, z0}, {0, 0, -1}, {0, 1});
+
+    // Left Face
+    addVertex({x0, y0, z0}, {-1, 0, 0}, {0, 0});
+    addVertex({x0, y0, z1}, {-1, 0, 0}, {1, 0});
+    addVertex({x0, y1, z1}, {-1, 0, 0}, {1, 1});
+    addVertex({x0, y0, z0}, {-1, 0, 0}, {0, 0});
+    addVertex({x0, y1, z1}, {-1, 0, 0}, {1, 1});
+    addVertex({x0, y1, z0}, {-1, 0, 0}, {0, 1});
+
+    // Right Face
+    addVertex({x1, y0, z1}, {1, 0, 0}, {0, 0});
+    addVertex({x1, y0, z0}, {1, 0, 0}, {1, 0});
+    addVertex({x1, y1, z0}, {1, 0, 0}, {1, 1});
+    addVertex({x1, y0, z1}, {1, 0, 0}, {0, 0});
+    addVertex({x1, y1, z0}, {1, 0, 0}, {1, 1});
+    addVertex({x1, y1, z1}, {1, 0, 0}, {0, 1});
+
+    // Bottom Face
+    addVertex({x0, y0, z0}, {0, -1, 0}, {0, 0});
+    addVertex({x1, y0, z0}, {0, -1, 0}, {1, 0});
+    addVertex({x1, y0, z1}, {0, -1, 0}, {1, 1});
+    addVertex({x0, y0, z0}, {0, -1, 0}, {0, 0});
+    addVertex({x1, y0, z1}, {0, -1, 0}, {1, 1});
+    addVertex({x0, y0, z1}, {0, -1, 0}, {0, 1});
+
+    // Top Face
+    addVertex({x0, y1, z1}, {0, 1, 0}, {0, 0});
+    addVertex({x1, y1, z1}, {0, 1, 0}, {1, 0});
+    addVertex({x1, y1, z0}, {0, 1, 0}, {1, 1});
+    addVertex({x0, y1, z1}, {0, 1, 0}, {0, 0});
+    addVertex({x1, y1, z0}, {0, 1, 0}, {1, 1});
+    addVertex({x0, y1, z0}, {0, 1, 0}, {0, 1});
+
+    std::cout << "Created cube from vertices: " << glm::to_string(v1) << ", " << glm::to_string(v2) << std::endl;
+
+    allocateMemory(allocator);
+}
+
+void Model::allocateMemory(VmaAllocator allocator) {
     vBufferSize = sizeof(Vertex) * vertices.size();
     iBufferSize = sizeof(uint16_t) * indices.size();
     VkBufferCreateInfo bufferCI {
@@ -176,27 +274,8 @@ void Model::loadTextures(VkDevice device, VkQueue queue, VmaAllocator allocator,
     textures.push_back(texture);
 }
 
-void Model::createTextureDescriptors(VkDevice device) {
+void Model::createTextureDescriptors(const VkDevice &device, const VkDescriptorSetLayout &descriptorSetLayoutTex) {
 
-    // Descriptor (indexing)
-    VkDescriptorBindingFlags descVariableFlag = VK_DESCRIPTOR_BINDING_VARIABLE_DESCRIPTOR_COUNT_BIT;
-    VkDescriptorSetLayoutBindingFlagsCreateInfo descBindingFlags{
-        .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO,
-        .bindingCount = 1,
-        .pBindingFlags = &descVariableFlag
-    };
-    VkDescriptorSetLayoutBinding descLayoutBindingTex{
-        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-        .descriptorCount = static_cast<uint32_t>(textures.size()),
-        .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT
-    };
-    VkDescriptorSetLayoutCreateInfo descLayoutTexCI{
-        .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-        .pNext = &descBindingFlags,
-        .bindingCount = 1,
-        .pBindings = &descLayoutBindingTex
-    };
-    HelperMethods::chk(vkCreateDescriptorSetLayout(device, &descLayoutTexCI, nullptr, &descriptorSetLayoutTex));
     VkDescriptorPoolSize poolSize{
         .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
         .descriptorCount = static_cast<uint32_t>(textures.size())

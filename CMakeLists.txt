@@ -43,18 +43,19 @@ set(SOURCES
         src/main.cpp
         src/VulkanRenderer/VulkanRenderer.cpp
         src/VulkanRenderer/Helper/HelperMethods.cpp
-        src/VulkanRenderer/Device.cpp
-        src/VulkanRenderer/WindowSurface.cpp
-        src/VulkanRenderer/SwapChain.cpp
-        src/VulkanRenderer/DepthAttachment.cpp
-        src/VulkanRenderer/SynchronizationObjects.cpp
-        src/VulkanRenderer/CommandPool.cpp
-        src/VulkanRenderer/GraphicsPipeline.cpp
-        src/VulkanRenderer/VulkanInstance.cpp
-        src/VulkanRenderer/Allocator.cpp
-        src/Shaders/Shader.cpp
-        src/Model/Model.cpp
-        src/VulkanRenderer/SlangContext.cpp
+        src/VulkanRenderer/Device/Device.cpp
+        src/VulkanRenderer/Window/WindowSurface.cpp
+        src/VulkanRenderer/SwapChain/SwapChain.cpp
+        src/VulkanRenderer/DepthAttachment/DepthAttachment.cpp
+        src/VulkanRenderer/SyncObjects/SynchronizationObjects.cpp
+        src/VulkanRenderer/CommandPool/CommandPool.cpp
+        src/VulkanRenderer/GraphicsPipeline/GraphicsPipeline.cpp
+        src/VulkanRenderer/VulkanInstance/VulkanInstance.cpp
+        src/VulkanRenderer/Allocator/Allocator.cpp
+        src/VulkanRenderer/Shader/SlangContext.cpp
+        src/VulkanRenderer/Shader/Shader.cpp
+        src/VulkanRenderer/Model/Model.cpp
+        src/Shaders/TutorialShader.cpp
 )
 
 add_executable(${NAME} ${SOURCES})

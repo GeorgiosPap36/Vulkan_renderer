@@ -1,5 +1,5 @@
-#ifndef VULKAN_RENDERER_SHADER_H
-#define VULKAN_RENDERER_SHADER_H
+#ifndef TUTORIAL_SHADER_H
+#define TUTORIAL_SHADER_H
 
 #include <volk.h>
 
@@ -10,7 +10,8 @@
 #include "slang/slang.h"
 #include "slang/slang-com-ptr.h"
 
-#include "../VulkanRenderer/ShaderStructs.h"
+#include "../VulkanRenderer/Shader/ShaderStructs.h"
+#include "../VulkanRenderer/Shader/Shader.h"
 #include "../VulkanRenderer/VulkanConfig.h"
 #include "../VulkanRenderer/Helper/HelperMethods.h"
 
@@ -23,13 +24,12 @@ struct ShaderData {
     uint32_t selected{1};
 };
 
-class Shader {
+class TutorialShader : public Shader {
 
 public:
     ShaderData shaderData {};
-    VkShaderModule shaderModule = VK_NULL_HANDLE;
 
-    void loadShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath);
+    TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath);
 
     void updateShaderData(const std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> &shaderDataBuffers, uint32_t frameIndex, glm::vec3 camPos);
 };

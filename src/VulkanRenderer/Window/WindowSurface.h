@@ -6,9 +6,9 @@
 #include <vulkan/vulkan.h>
 #include <GLFW/glfw3.h>
 
-#include "VulkanConfig.h"
-#include "SwapChain.h"
-#include "Helper/HelperMethods.h"
+#include "../VulkanConfig.h"
+#include "../SwapChain/SwapChain.h"
+#include "../Helper/HelperMethods.h"
 
 class WindowSurface {
 

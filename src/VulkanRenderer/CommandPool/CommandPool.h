@@ -6,11 +6,11 @@
 #include <vulkan/vulkan.h>
 #include <volk.h>
 
-#include "VulkanConfig.h"
-#include "../Shaders/Shader.h"
-#include "ShaderStructs.h"
+#include "../VulkanConfig.h"
+#include "../../Shaders/TutorialShader.h"
+#include "../Shader/ShaderStructs.h"
 
-#include "Helper/HelperMethods.h"
+#include "../Helper/HelperMethods.h"
 
 class CommandPool {
 
@@ -30,6 +30,12 @@ public:
         VkBuffer &vBuffer, VkDeviceSize &vBufferSize,
         uint32_t indexCount, VkDescriptorSet &descriptorSetTex,
         ShaderDataBuffer &shaderDataBuffer);
+
+    void recordCommands(uint32_t &frameIndex,
+    VkImage &swapChainImage, VkImageView &swapChainImageView,
+    VkImage &depthImage, VkImageView &depthImageView,
+    std::vector<Shader> &shaders, std::vector<Model> &models,
+    ShaderDataBuffer &shaderDataBuffer);
 
     void submitCommands(uint32_t &frameIndex, const VkQueue &queue, const VkSemaphore &imageAcquireSemaphore,
         const VkSemaphore &renderCompleteSemaphore, const VkFence &fence) const;

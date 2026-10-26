@@ -6,14 +6,16 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/string_cast.hpp>
 
 #include <ktx.h>
 #include <ktxvulkan.h>
 
 #include <tiny_obj_loader.h>
 
-#include "../VulkanRenderer/Allocator.h"
-#include "../VulkanRenderer/Helper/HelperMethods.h"
+#include "../Allocator/Allocator.h"
+#include "../Helper/HelperMethods.h"
 
 
 struct Vertex {
@@ -40,18 +42,22 @@ public:
     VkDeviceSize iBufferSize = 0;
     VmaAllocation vBufferAllocation = VK_NULL_HANDLE;
 
-    std::vector<VkDescriptorImageInfo> textureDescriptors {};
     std::vector<Texture> textures {};
-    VkDescriptorPool descriptorPool;
-    VkDescriptorSetLayout descriptorSetLayoutTex;
+    std::vector<VkDescriptorImageInfo> textureDescriptors {};
     VkDescriptorSet descriptorSetTex;
+    VkDescriptorPool descriptorPool;
 
 
     void loadObj(VmaAllocator allocator, const char* objPath);
-    void loadTextures(VkDevice device, VkQueue queue, VmaAllocator allocator, VkCommandPool commandPool, const char* texturePath);
 
-    // TODO: This could be moved
-    void createTextureDescriptors(VkDevice device);
+    void createTriangle(VmaAllocator allocator, glm::vec3 v1, glm::vec3 v2, glm::vec3 v3, glm::vec3 normal);
+    void createCube(VmaAllocator allocator, glm::vec3 v1, glm::vec3 v2);
+
+    void loadTextures(VkDevice device, VkQueue queue, VmaAllocator allocator, VkCommandPool commandPool, const char* texturePath);
+    void createTextureDescriptors(const VkDevice &device, const VkDescriptorSetLayout &descriptorSetLayoutTex);
+
+private:
+    void allocateMemory(VmaAllocator allocator);
 };
 
 

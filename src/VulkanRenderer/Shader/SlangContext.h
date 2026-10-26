@@ -8,8 +8,8 @@
 #include "slang/slang-com-ptr.h"
 
 #include "ShaderStructs.h"
-#include "VulkanConfig.h"
-#include "Allocator.h"
+#include "../VulkanConfig.h"
+#include "../Allocator/Allocator.h"
 
 
 class SlangContext {

@@ -3,7 +3,7 @@
 VulkanInstance::VulkanInstance() : instance(nullptr) {
 }
 
-void VulkanInstance::createVulkanInstance(bool enableValidationLayers) {
+void VulkanInstance::createVulkanInstance() {
 
     if (!glfwInit()) {
         std::cerr << "GLFW initialization failed!" << std::endl;
@@ -26,13 +26,13 @@ void VulkanInstance::createVulkanInstance(bool enableValidationLayers) {
         "VK_LAYER_KHRONOS_validation"
     };
 
-    if (enableValidationLayers) {
+    if constexpr (ENABLE_VALIDATION_LAYERS) {
         instanceExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
     }
 
     VkInstanceCreateInfo instanceCI;
 
-    if (enableValidationLayers) {
+    if constexpr (ENABLE_VALIDATION_LAYERS) {
         instanceCI = {
             .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
             .pApplicationInfo = &appInfo,
@@ -54,7 +54,7 @@ void VulkanInstance::createVulkanInstance(bool enableValidationLayers) {
     HelperMethods::chk(vkCreateInstance(&instanceCI, nullptr, &instance));
     volkLoadInstance(instance);
 
-    if (enableValidationLayers) {
+    if constexpr (ENABLE_VALIDATION_LAYERS) {
         return;
     }
 

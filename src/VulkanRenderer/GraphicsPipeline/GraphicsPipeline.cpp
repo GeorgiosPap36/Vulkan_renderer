@@ -1,10 +1,32 @@
 #include "GraphicsPipeline.h"
 
-GraphicsPipeline::GraphicsPipeline() : pipelineLayout(nullptr), pipeline(nullptr) {
+GraphicsPipeline::GraphicsPipeline() : pipelineLayout(nullptr), pipeline(nullptr), descriptorSetLayoutTex(nullptr) {
+
 }
 
-void GraphicsPipeline::createGraphicsPipeline(VkDevice &device, const VkFormat &imageFormat, VkFormat &depthFormat,
-    VkDescriptorSetLayout &descriptorSetLayoutTex, VkShaderModule &shaderModule) {
+void GraphicsPipeline::createDescriptorSetLayout(const VkDevice &device, const uint32_t &textureSize) {
+
+    VkDescriptorBindingFlags descVariableFlag = VK_DESCRIPTOR_BINDING_VARIABLE_DESCRIPTOR_COUNT_BIT;
+    VkDescriptorSetLayoutBindingFlagsCreateInfo descBindingFlags{
+        .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO,
+        .bindingCount = 1,
+        .pBindingFlags = &descVariableFlag
+    };
+    VkDescriptorSetLayoutBinding descLayoutBindingTex{
+        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+        .descriptorCount = textureSize,
+        .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT
+    };
+    VkDescriptorSetLayoutCreateInfo descLayoutTexCI{
+        .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
+        .pNext = &descBindingFlags,
+        .bindingCount = 1,
+        .pBindings = &descLayoutBindingTex
+    };
+    HelperMethods::chk(vkCreateDescriptorSetLayout(device, &descLayoutTexCI, nullptr, &descriptorSetLayoutTex));
+}
+
+void GraphicsPipeline::createGraphicsPipeline(VkDevice &device, const VkFormat &imageFormat, VkFormat &depthFormat, VkShaderModule &shaderModule) {
 
     VkPushConstantRange pushConstantRange {
         .stageFlags = VK_SHADER_STAGE_VERTEX_BIT,

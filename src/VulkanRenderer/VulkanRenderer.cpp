@@ -55,7 +55,7 @@ void VulkanRenderer::cleanUp(const Shader &shader, const Model &model) {
     vkDestroyPipelineLayout(device.device, graphicsPipeline.pipelineLayout, nullptr);
 
     vkDestroyDescriptorPool(device.device, model.descriptorPool, nullptr);
-    vkDestroyDescriptorSetLayout(device.device, model.descriptorSetLayoutTex, nullptr);
+    vkDestroyDescriptorSetLayout(device.device, graphicsPipeline.descriptorSetLayoutTex, nullptr);
 
     vkDestroyShaderModule(device.device, shader.shaderModule, nullptr);
 

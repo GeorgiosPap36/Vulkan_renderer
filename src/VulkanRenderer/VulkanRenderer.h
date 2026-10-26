@@ -1,16 +1,16 @@
 #ifndef VULKAN_RENDERER_H
 #define VULKAN_RENDERER_H
 
-#include "VulkanInstance.h"
-#include "WindowSurface.h"
-#include "Device.h"
-#include "Allocator.h"
-#include "DepthAttachment.h"
-#include "SwapChain.h"
-#include "SlangContext.h"
-#include "SynchronizationObjects.h"
-#include "CommandPool.h"
-#include "GraphicsPipeline.h"
+#include "VulkanInstance/VulkanInstance.h"
+#include "Window/WindowSurface.h"
+#include "Device/Device.h"
+#include "Allocator/Allocator.h"
+#include "DepthAttachment/DepthAttachment.h"
+#include "SwapChain/SwapChain.h"
+#include "Shader/SlangContext.h"
+#include "SyncObjects/SynchronizationObjects.h"
+#include "CommandPool/CommandPool.h"
+#include "GraphicsPipeline/GraphicsPipeline.h"
 
 #include "VulkanConfig.h"
 
@@ -27,6 +27,7 @@ public:
     SynchronizationObjects syncObjects;
     CommandPool commandPool;
     GraphicsPipeline graphicsPipeline;
+    // add descriptor pool
 
     glm::vec3 processInputs(GLFWwindow* window, glm::vec3 camPos);
     void cleanUp(const Shader &shader, const Model &model);
