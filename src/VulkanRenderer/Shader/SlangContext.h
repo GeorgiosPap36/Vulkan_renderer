@@ -17,11 +17,8 @@ class SlangContext {
 public:
     Slang::ComPtr<slang::IGlobalSession> slangGlobalSession;
     Slang::ComPtr<slang::ISession> slangSession;
-    std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> shaderDataBuffers {};
 
     void createSlangSession();
-
-    void createShaderBuffers(const VkDevice &device, const VmaAllocator &allocator, const size_t &shaderDataSize);
 };
 
 

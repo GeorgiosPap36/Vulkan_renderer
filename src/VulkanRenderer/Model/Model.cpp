@@ -3,6 +3,49 @@
 
 #include <complex>
 
+Model::Model() {
+
+}
+
+Model::Model(VmaAllocator &allocator, const char *objPath) {
+    loadObj(allocator, objPath);
+}
+
+Model::Model(VkDevice &device, VmaAllocator &allocator, VkQueue &queue, VkCommandPool &commandPool, VkDescriptorSetLayout &descriptorSetLayoutTex,
+    const char* objPath, std::vector<const char*> &texturesToLoad) {
+
+    loadObj(allocator, objPath);
+    for (const auto& path : texturesToLoad) {
+        loadTextures(device, queue, allocator, commandPool, path);
+    }
+
+    createTextureDescriptors(device, descriptorSetLayoutTex);
+}
+
+Model::Model(VkDevice &device, VmaAllocator &allocator, VkQueue &queue, VkCommandPool &commandPool,
+    VkDescriptorSetLayout &descriptorSetLayoutTex, glm::vec3 v1, glm::vec3 v2, glm::vec3 v3, glm::vec3 normal,
+    std::vector<const char*> &texturesToLoad) {
+
+    createTriangle(allocator, v1, v2, v3, normal);
+    for (const auto& path : texturesToLoad) {
+        loadTextures(device, queue, allocator, commandPool, path);
+    }
+
+    createTextureDescriptors(device, descriptorSetLayoutTex);
+}
+
+Model::Model(VkDevice &device, VmaAllocator &allocator, VkQueue &queue, VkCommandPool &commandPool,
+    VkDescriptorSetLayout &descriptorSetLayoutTex, glm::vec3 v1, glm::vec3 v2, std::vector<const char*> &texturesToLoad) {
+
+    createCube(allocator, v1, v2);
+    for (const auto& path : texturesToLoad) {
+        loadTextures(device, queue, allocator, commandPool, path);
+    }
+
+    createTextureDescriptors(device, descriptorSetLayoutTex);
+}
+
+
 void Model::loadObj(VmaAllocator allocator, const char* objPath) {
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
@@ -309,4 +352,16 @@ void Model::createTextureDescriptors(const VkDevice &device, const VkDescriptorS
         .pImageInfo = textureDescriptors.data()
     };
     vkUpdateDescriptorSets(device, 1, &writeDescSet, 0, nullptr);
+}
+
+void Model::cleanUp(const VkDevice &device, const VmaAllocator& allocator) {
+
+    for (const auto& texture : textures) {
+        vmaDestroyImage(allocator, texture.image, texture.allocation);
+        vkDestroyImageView(device, texture.view, nullptr);
+        vkDestroySampler(device, texture.sampler, nullptr);
+    }
+
+    vmaDestroyBuffer(allocator, vBuffer, vBufferAllocation);
+    vkDestroyDescriptorPool(device, descriptorPool, nullptr);
 }

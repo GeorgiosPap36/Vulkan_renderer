@@ -30,8 +30,11 @@ public:
     ShaderData shaderData {};
 
     TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath);
+    TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const VmaAllocator &allocator,
+        const size_t &shaderDataSize, const char* shaderPath);
 
-    void updateShaderData(const std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> &shaderDataBuffers, uint32_t frameIndex, glm::vec3 camPos);
+    void updateShaderData(uint32_t frameIndex, glm::vec3 camPos);
+    void recordCommands(VkCommandBuffer &cb, const std::vector<Model*> &models, uint32_t frameIndex) override;
 };
 
 

@@ -26,11 +26,11 @@ public:
     SlangContext slangContext;
     SynchronizationObjects syncObjects;
     CommandPool commandPool;
-    GraphicsPipeline graphicsPipeline;
-    // add descriptor pool
+
+    std::unordered_map<Shader*, std::vector<Model*>> shaderMap;
 
     glm::vec3 processInputs(GLFWwindow* window, glm::vec3 camPos);
-    void cleanUp(const Shader &shader, const Model &model);
+    void cleanUp();
 
 };
 

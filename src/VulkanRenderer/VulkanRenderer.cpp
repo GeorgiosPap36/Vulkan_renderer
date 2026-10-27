@@ -16,14 +16,13 @@ glm::vec3 VulkanRenderer::processInputs(GLFWwindow *window, glm::vec3 camPos) {
     return camPos;
 }
 
-void VulkanRenderer::cleanUp(const Shader &shader, const Model &model) {
+void VulkanRenderer::cleanUp() {
     HelperMethods::chk(vkDeviceWaitIdle(device.device));
 
     // Destroy fences, semaphores and shader buffers
     for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
         vkDestroyFence(device.device, syncObjects.fences[i], nullptr);
         vkDestroySemaphore(device.device, syncObjects.imageAcquiredSemaphores[i], nullptr);
-        vmaDestroyBuffer(allocator.allocator, slangContext.shaderDataBuffers[i].buffer, slangContext.shaderDataBuffers[i].allocation);
     }
 
     // Destroy render semaphores
@@ -32,13 +31,13 @@ void VulkanRenderer::cleanUp(const Shader &shader, const Model &model) {
     }
 
     // Destroy textures
-    for (const auto& texture : model.textures) {
-        vmaDestroyImage(allocator.allocator, texture.image, texture.allocation);
-        vkDestroyImageView(device.device, texture.view, nullptr);
-        vkDestroySampler(device.device, texture.sampler, nullptr);
-    }
+    for (const auto& [shader, models] : shaderMap) {
+        for (const auto& model : models) {
+            model->cleanUp(device.device, allocator.allocator);
+        }
 
-    vmaDestroyBuffer(allocator.allocator, model.vBuffer, model.vBufferAllocation);
+        shader->cleanUp(device.device, allocator.allocator);
+    }
 
     // Destroy swapChain and swapChain images
     for (auto imageView : swapChain.swapChainImageViews) {
@@ -49,15 +48,6 @@ void VulkanRenderer::cleanUp(const Shader &shader, const Model &model) {
     // Destroy depth image, image view
     vmaDestroyImage(allocator.allocator, depthAttachment.depthImage, depthAttachment.depthImageAllocation);
     vkDestroyImageView(device.device, depthAttachment.depthImageView, nullptr);
-
-    // Destroy pipelines
-    vkDestroyPipeline(device.device, graphicsPipeline.pipeline, nullptr);
-    vkDestroyPipelineLayout(device.device, graphicsPipeline.pipelineLayout, nullptr);
-
-    vkDestroyDescriptorPool(device.device, model.descriptorPool, nullptr);
-    vkDestroyDescriptorSetLayout(device.device, graphicsPipeline.descriptorSetLayoutTex, nullptr);
-
-    vkDestroyShaderModule(device.device, shader.shaderModule, nullptr);
 
     // Destroy the surface, command pool and allocator
     vkDestroySurfaceKHR(vulkanInstance.instance, windowSurface.surface, nullptr);
