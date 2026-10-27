@@ -1,5 +1,9 @@
 #include "VulkanRenderer.h"
 
+VulkanRenderer::VulkanRenderer() {
+    setUpRenderer();
+}
+
 glm::vec3 VulkanRenderer::processInputs(GLFWwindow *window, glm::vec3 camPos) {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
@@ -64,4 +68,45 @@ void VulkanRenderer::cleanUp() {
     // Terminate glfw
     glfwDestroyWindow(windowSurface.window);
     glfwTerminate();
+}
+
+void VulkanRenderer::setUpRenderer() {
+    vulkanInstance.createVulkanInstance();
+
+    windowSurface.createWindowAndSurface(vulkanInstance.instance);
+
+    device.chooseDeviceAndQueue(
+        vulkanInstance.instance,
+        windowSurface.surface
+    );
+
+    allocator.createVmaAllocator(
+        vulkanInstance.instance,
+        device.device,
+        device.physicalDevice
+    );
+
+    swapChain.createSwapChain(
+      windowSurface.surface,
+      device.device,
+      device.surfaceCaps
+    );
+
+    depthAttachment.createDepthAttachment(
+        device.physicalDevice,
+        device.device,
+        allocator.allocator
+    );
+
+    slangContext.createSlangSession();
+
+    syncObjects.createFencesAndSemaphores(
+        device.device,
+        swapChain.swapChainImages
+    );
+
+    commandPool.createCommandPool(
+      device.device,
+      device.queueFamily
+    );
 }

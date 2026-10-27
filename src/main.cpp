@@ -7,45 +7,6 @@ int main() {
 
     VulkanRenderer vulkanRenderer;
 
-    vulkanRenderer.vulkanInstance.createVulkanInstance();
-
-    vulkanRenderer.windowSurface.createWindowAndSurface(vulkanRenderer.vulkanInstance.instance);
-
-    vulkanRenderer.device.chooseDeviceAndQueue(
-        vulkanRenderer.vulkanInstance.instance,
-        vulkanRenderer.windowSurface.surface
-    );
-
-    vulkanRenderer.allocator.createVmaAllocator(
-        vulkanRenderer.vulkanInstance.instance,
-        vulkanRenderer.device.device,
-        vulkanRenderer.device.physicalDevice
-    );
-
-    vulkanRenderer.swapChain.createSwapChain(
-      vulkanRenderer.windowSurface.surface,
-      vulkanRenderer.device.device,
-      vulkanRenderer.device.surfaceCaps
-    );
-
-    vulkanRenderer.depthAttachment.createDepthAttachment(
-        vulkanRenderer.device.physicalDevice,
-        vulkanRenderer.device.device,
-        vulkanRenderer.allocator.allocator
-    );
-
-    vulkanRenderer.slangContext.createSlangSession();
-
-    vulkanRenderer.syncObjects.createFencesAndSemaphores(
-        vulkanRenderer.device.device,
-        vulkanRenderer.swapChain.swapChainImages
-    );
-
-    vulkanRenderer.commandPool.createCommandPool(
-      vulkanRenderer.device.device,
-      vulkanRenderer.device.queueFamily
-    );
-
     TutorialShader tutorialShader1(
         vulkanRenderer.device.device,
         vulkanRenderer.slangContext.slangSession,

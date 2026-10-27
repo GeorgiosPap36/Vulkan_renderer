@@ -29,8 +29,13 @@ public:
 
     std::unordered_map<Shader*, std::vector<Model*>> shaderMap;
 
+    VulkanRenderer();
+
     glm::vec3 processInputs(GLFWwindow* window, glm::vec3 camPos);
     void cleanUp();
+
+private:
+    void setUpRenderer();
 
 };
 
