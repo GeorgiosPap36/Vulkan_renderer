@@ -1,5 +1,6 @@
 #include "CommandPool.h"
 
+#include "../Model/GameObject.h"
 #include "../Window/WindowSurface.h"
 
 CommandPool::CommandPool() : commandPool(nullptr), cb(nullptr) {
@@ -26,7 +27,7 @@ void CommandPool::createCommandPool(const VkDevice &device, const uint32_t &queu
 void CommandPool::recordCommands(uint32_t &frameIndex,
     VkImage &swapChainImage, VkImageView &swapChainImageView,
     VkImage &depthImage, VkImageView &depthImageView,
-    std::unordered_map<Shader*, std::vector<Model*>> shaderMap) {
+    std::unordered_map<Shader*, std::vector<GameObject*>> shaderMap) {
 
     cb = commandBuffers[frameIndex];
     HelperMethods::chk(vkResetCommandBuffer(cb, 0));
@@ -105,8 +106,8 @@ void CommandPool::recordCommands(uint32_t &frameIndex,
     VkRect2D scissor{ .extent{ .width = WIDTH, .height = HEIGHT } };
     vkCmdSetScissor(cb, 0, 1, &scissor);
 
-    for (const auto& [shader, models]  : shaderMap) {
-        shader->recordCommands(cb, models, frameIndex);
+    for (const auto& [shader, gameObjects]  : shaderMap) {
+        shader->recordCommands(cb, gameObjects, frameIndex);
     }
 
     vkCmdEndRendering(cb);

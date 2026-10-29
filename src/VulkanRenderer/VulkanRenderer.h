@@ -10,7 +10,8 @@
 #include "Shader/SlangContext.h"
 #include "SyncObjects/SynchronizationObjects.h"
 #include "CommandPool/CommandPool.h"
-#include "GraphicsPipeline/GraphicsPipeline.h"
+#include "DescriptorPool/DescriptorPool.h"
+#include "Model/GameObject.h"
 
 #include "VulkanConfig.h"
 
@@ -26,13 +27,15 @@ public:
     SlangContext slangContext;
     SynchronizationObjects syncObjects;
     CommandPool commandPool;
+    DescriptorPool descriptorPool;
 
-    std::unordered_map<Shader*, std::vector<Model*>> shaderMap;
+    // TODO: It should be GameObject
+    std::unordered_map<Shader*, std::vector<GameObject*>> shaderMap;
 
     VulkanRenderer();
 
     glm::vec3 processInputs(GLFWwindow* window, glm::vec3 camPos);
-    void cleanUp();
+    void cleanUp(std::vector<Model*> &models);
 
 private:
     void setUpRenderer();

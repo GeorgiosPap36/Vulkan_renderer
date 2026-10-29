@@ -11,40 +11,23 @@ Model::Model(VmaAllocator &allocator, const char *objPath) {
     loadObj(allocator, objPath);
 }
 
-Model::Model(VkDevice &device, VmaAllocator &allocator, VkQueue &queue, VkCommandPool &commandPool, VkDescriptorSetLayout &descriptorSetLayoutTex,
+Model::Model(VkDevice &device, VmaAllocator &allocator, VkQueue &queue, VkCommandPool &commandPool,
     const char* objPath, std::vector<const char*> &texturesToLoad) {
 
     loadObj(allocator, objPath);
     for (const auto& path : texturesToLoad) {
         loadTextures(device, queue, allocator, commandPool, path);
     }
-
-    createTextureDescriptors(device, descriptorSetLayoutTex);
 }
 
-Model::Model(VkDevice &device, VmaAllocator &allocator, VkQueue &queue, VkCommandPool &commandPool,
-    VkDescriptorSetLayout &descriptorSetLayoutTex, glm::vec3 v1, glm::vec3 v2, glm::vec3 v3, glm::vec3 normal,
+Model::Model(VkDevice &device, VmaAllocator &allocator, VkQueue &queue, VkCommandPool &commandPool, glm::vec3 v1, glm::vec3 v2,
     std::vector<const char*> &texturesToLoad) {
-
-    createTriangle(allocator, v1, v2, v3, normal);
-    for (const auto& path : texturesToLoad) {
-        loadTextures(device, queue, allocator, commandPool, path);
-    }
-
-    createTextureDescriptors(device, descriptorSetLayoutTex);
-}
-
-Model::Model(VkDevice &device, VmaAllocator &allocator, VkQueue &queue, VkCommandPool &commandPool,
-    VkDescriptorSetLayout &descriptorSetLayoutTex, glm::vec3 v1, glm::vec3 v2, std::vector<const char*> &texturesToLoad) {
 
     createCube(allocator, v1, v2);
     for (const auto& path : texturesToLoad) {
         loadTextures(device, queue, allocator, commandPool, path);
     }
-
-    createTextureDescriptors(device, descriptorSetLayoutTex);
 }
-
 
 void Model::loadObj(VmaAllocator allocator, const char* objPath) {
     tinyobj::attrib_t attrib;
@@ -309,49 +292,8 @@ void Model::loadTextures(VkDevice device, VkQueue queue, VmaAllocator allocator,
     };
     HelperMethods::chk(vkCreateSampler(device, &samplerCI, nullptr, &texture.sampler));
     ktxTexture_Destroy(ktxTexture);
-    textureDescriptors.push_back({
-        .sampler = texture.sampler, .imageView = texture.view,
-        .imageLayout = VK_IMAGE_LAYOUT_READ_ONLY_OPTIMAL
-    });
 
     textures.push_back(texture);
-}
-
-void Model::createTextureDescriptors(const VkDevice &device, const VkDescriptorSetLayout &descriptorSetLayoutTex) {
-
-    VkDescriptorPoolSize poolSize{
-        .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-        .descriptorCount = static_cast<uint32_t>(textures.size())
-    };
-    VkDescriptorPoolCreateInfo descPoolCI{
-        .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
-        .maxSets = 1,
-        .poolSizeCount = 1,
-        .pPoolSizes = &poolSize
-    };
-    HelperMethods::chk(vkCreateDescriptorPool(device, &descPoolCI, nullptr, &descriptorPool));
-    uint32_t variableDescCount{ static_cast<uint32_t>(textures.size()) };
-    VkDescriptorSetVariableDescriptorCountAllocateInfo variableDescCountAI{
-        .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_ALLOCATE_INFO_EXT,
-        .descriptorSetCount = 1,
-        .pDescriptorCounts = &variableDescCount
-    };
-    VkDescriptorSetAllocateInfo texDescSetAlloc{
-        .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO, .pNext = &variableDescCountAI,
-        .descriptorPool = descriptorPool,
-        .descriptorSetCount = 1,
-        .pSetLayouts = &descriptorSetLayoutTex
-    };
-    HelperMethods::chk(vkAllocateDescriptorSets(device, &texDescSetAlloc, &descriptorSetTex));
-    VkWriteDescriptorSet writeDescSet{
-        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-        .dstSet = descriptorSetTex,
-        .dstBinding = 0,
-        .descriptorCount = static_cast<uint32_t>(textureDescriptors.size()),
-        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-        .pImageInfo = textureDescriptors.data()
-    };
-    vkUpdateDescriptorSets(device, 1, &writeDescSet, 0, nullptr);
 }
 
 void Model::cleanUp(const VkDevice &device, const VmaAllocator& allocator) {
@@ -363,5 +305,4 @@ void Model::cleanUp(const VkDevice &device, const VmaAllocator& allocator) {
     }
 
     vmaDestroyBuffer(allocator, vBuffer, vBufferAllocation);
-    vkDestroyDescriptorPool(device, descriptorPool, nullptr);
 }

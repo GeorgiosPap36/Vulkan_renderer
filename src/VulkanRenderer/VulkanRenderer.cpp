@@ -1,5 +1,7 @@
 #include "VulkanRenderer.h"
 
+#include <ranges>
+
 VulkanRenderer::VulkanRenderer() {
     setUpRenderer();
 }
@@ -20,7 +22,7 @@ glm::vec3 VulkanRenderer::processInputs(GLFWwindow *window, glm::vec3 camPos) {
     return camPos;
 }
 
-void VulkanRenderer::cleanUp() {
+void VulkanRenderer::cleanUp(std::vector<Model*> &models) {
     HelperMethods::chk(vkDeviceWaitIdle(device.device));
 
     // Destroy fences, semaphores and shader buffers
@@ -34,14 +36,16 @@ void VulkanRenderer::cleanUp() {
         vkDestroySemaphore(device.device, semaphore, nullptr);
     }
 
-    // Destroy textures
-    for (const auto& [shader, models] : shaderMap) {
-        for (const auto& model : models) {
-            model->cleanUp(device.device, allocator.allocator);
-        }
-
+    for (const auto &shader: shaderMap | std::views::keys) {
         shader->cleanUp(device.device, allocator.allocator);
     }
+
+    // Destroy textures
+    for (const auto& model : models) {
+        model->cleanUp(device.device, allocator.allocator);
+    }
+
+    descriptorPool.cleanUp(device.device);
 
     // Destroy swapChain and swapChain images
     for (auto imageView : swapChain.swapChainImageViews) {

@@ -14,6 +14,7 @@
 #include "../VulkanRenderer/Shader/Shader.h"
 #include "../VulkanRenderer/VulkanConfig.h"
 #include "../VulkanRenderer/Helper/HelperMethods.h"
+#include "../VulkanRenderer/Model/GameObject.h"
 
 
 struct ShaderData {
@@ -32,9 +33,15 @@ public:
     TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath);
     TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const VmaAllocator &allocator,
         const size_t &shaderDataSize, const char* shaderPath);
+    TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const VmaAllocator &allocator,
+        const VkFormat &imageFormat, const VkFormat &depthFormat,
+        const size_t &shaderDataSize, const char* shaderPath);
 
     void updateShaderData(uint32_t frameIndex, glm::vec3 camPos);
-    void recordCommands(VkCommandBuffer &cb, const std::vector<Model*> &models, uint32_t frameIndex) override;
+
+    void recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> &gameObjects, uint32_t frameIndex) override;
+
+    std::vector<VkDescriptorSetLayoutBinding> getLayoutBindings() override;
 };
 
 

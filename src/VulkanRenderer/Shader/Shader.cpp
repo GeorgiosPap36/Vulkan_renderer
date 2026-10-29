@@ -26,6 +26,7 @@ void Shader::loadShader(const VkDevice &device, const Slang::ComPtr<slang::ISess
     HelperMethods::chk(vkCreateShaderModule(device, &shaderModuleCI, nullptr, &shaderModule));
 }
 
+// TODO: Maybe this should be moved to when creating adding an SSBO binding...
 void Shader::createShaderBuffers(const VkDevice &device, const VmaAllocator &allocator, const size_t &shaderDataSize) {
 
     for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
@@ -48,8 +49,12 @@ void Shader::createShaderBuffers(const VkDevice &device, const VmaAllocator &all
     }
 }
 
-void Shader::recordCommands(VkCommandBuffer &cb, const std::vector<Model*> &models, uint32_t frameIndex) {
+void Shader::recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> &gameObjects, uint32_t frameIndex) {
 
+}
+
+std::vector<VkDescriptorSetLayoutBinding> Shader::getLayoutBindings() {
+    return std::vector<VkDescriptorSetLayoutBinding>();
 }
 
 void Shader::cleanUp(const VkDevice &device, const VmaAllocator &allocator) {
@@ -63,5 +68,5 @@ void Shader::cleanUp(const VkDevice &device, const VmaAllocator &allocator) {
     vkDestroyPipeline(device, graphicsPipeline.pipeline, nullptr);
     vkDestroyPipelineLayout(device, graphicsPipeline.pipelineLayout, nullptr);
 
-    vkDestroyDescriptorSetLayout(device, graphicsPipeline.descriptorSetLayoutTex, nullptr);
+    vkDestroyDescriptorSetLayout(device, graphicsPipeline.descriptorSetLayout, nullptr);
 }

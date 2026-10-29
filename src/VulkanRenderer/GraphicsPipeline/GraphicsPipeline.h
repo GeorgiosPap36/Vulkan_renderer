@@ -16,15 +16,12 @@ class GraphicsPipeline {
 public:
     VkPipelineLayout pipelineLayout;
     VkPipeline pipeline;
-
-    VkDescriptorSetLayout descriptorSetLayoutTex;
+    VkDescriptorSetLayout descriptorSetLayout;
 
     GraphicsPipeline();
 
-
-    void createDescriptorSetLayout(const VkDevice &device, const uint32_t &textureSize);
-
-    void createGraphicsPipeline(VkDevice &device, const VkFormat &imageFormat, VkFormat &depthFormat, VkShaderModule &shaderModule);
+    void createDescriptorSetLayout(const VkDevice &device, const std::vector<VkDescriptorSetLayoutBinding> &layoutBindings);
+    void createGraphicsPipeline(const VkDevice &device, const VkFormat &imageFormat, const VkFormat &depthFormat, VkShaderModule &shaderModule);
 };
 
 

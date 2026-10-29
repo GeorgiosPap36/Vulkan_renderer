@@ -51,10 +51,13 @@ set(SOURCES
         src/VulkanRenderer/CommandPool/CommandPool.cpp
         src/VulkanRenderer/GraphicsPipeline/GraphicsPipeline.cpp
         src/VulkanRenderer/VulkanInstance/VulkanInstance.cpp
+        src/VulkanRenderer/DescriptorPool/DescriptorPool.cpp
         src/VulkanRenderer/Allocator/Allocator.cpp
         src/VulkanRenderer/Shader/SlangContext.cpp
         src/VulkanRenderer/Shader/Shader.cpp
         src/VulkanRenderer/Model/Model.cpp
+        src/VulkanRenderer/Model/GameObject.cpp
+
         src/Shaders/TutorialShader.cpp
 )
 

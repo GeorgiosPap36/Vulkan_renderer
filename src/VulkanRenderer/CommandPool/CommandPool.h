@@ -8,9 +8,9 @@
 #include <volk.h>
 
 #include "../VulkanConfig.h"
-#include "../../Shaders/TutorialShader.h"
+#include "../Shader/Shader.h"
 #include "../Shader/ShaderStructs.h"
-
+#include "../Model/GameObject.h"
 #include "../Helper/HelperMethods.h"
 
 class CommandPool {
@@ -25,9 +25,9 @@ public:
     void createCommandPool(const VkDevice &device, const uint32_t &queueFamily);
 
     void recordCommands(uint32_t &frameIndex,
-    VkImage &swapChainImage, VkImageView &swapChainImageView,
-    VkImage &depthImage, VkImageView &depthImageView,
-    std::unordered_map<Shader*, std::vector<Model*>> shaderMap);
+        VkImage &swapChainImage, VkImageView &swapChainImageView,
+        VkImage &depthImage, VkImageView &depthImageView,
+        std::unordered_map<Shader*, std::vector<GameObject*>> shaderMap);
 
     void submitCommands(uint32_t &frameIndex, const VkQueue &queue, const VkSemaphore &imageAcquireSemaphore,
         const VkSemaphore &renderCompleteSemaphore, const VkFence &fence) const;

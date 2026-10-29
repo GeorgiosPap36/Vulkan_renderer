@@ -1,6 +1,7 @@
 #include <unordered_map>
 
 #include "VulkanRenderer/VulkanRenderer.h"
+#include "Shaders/TutorialShader.h"
 
 int main() {
     std::cout << "Starting application" << std::endl;
@@ -11,16 +12,15 @@ int main() {
         vulkanRenderer.device.device,
         vulkanRenderer.slangContext.slangSession,
         vulkanRenderer.allocator.allocator,
+        vulkanRenderer.swapChain.imageFormat,
+        vulkanRenderer.depthAttachment.depthFormat,
         sizeof(TutorialShader::shaderData),
         "../shaders/TestShader.slang"
     );
 
-    TutorialShader tutorialShader2(
+    vulkanRenderer.descriptorPool.createDescriptorPool(
         vulkanRenderer.device.device,
-        vulkanRenderer.slangContext.slangSession,
-        vulkanRenderer.allocator.allocator,
-        sizeof(TutorialShader::shaderData),
-        "../shaders/TestShader.slang"
+        3
     );
 
     std::vector<const char*> texturesToLoad;
@@ -28,52 +28,25 @@ int main() {
     texturesToLoad.push_back("../assets/models/suzanne/suzanne1.ktx");
     texturesToLoad.push_back("../assets/models/suzanne/suzanne2.ktx");
 
-    tutorialShader1.graphicsPipeline.createDescriptorSetLayout(
-        vulkanRenderer.device.device,
-        static_cast<uint32_t>(texturesToLoad.size())
-    );
-
-    tutorialShader2.graphicsPipeline.createDescriptorSetLayout(
-        vulkanRenderer.device.device,
-        static_cast<uint32_t>(texturesToLoad.size())
-    );
+    std::vector<Model*> models;
 
     Model model(
         vulkanRenderer.device.device,
         vulkanRenderer.allocator.allocator,
         vulkanRenderer.device.queue,
         vulkanRenderer.commandPool.commandPool,
-        tutorialShader1.graphicsPipeline.descriptorSetLayoutTex,
         "../assets/models/suzanne/suzanne.obj",
         texturesToLoad
     );
-    vulkanRenderer.shaderMap[&tutorialShader1].push_back(&model);
+    models.push_back(&model);
 
-    Model cube(
+    GameObject gameObject(model);
+    gameObject.createTextureDescriptors(
         vulkanRenderer.device.device,
-        vulkanRenderer.allocator.allocator,
-        vulkanRenderer.device.queue,
-        vulkanRenderer.commandPool.commandPool,
-        tutorialShader1.graphicsPipeline.descriptorSetLayoutTex,
-        glm::vec3(-0.5f),
-        glm::vec3(0.5f),
-        texturesToLoad
+        vulkanRenderer.descriptorPool.descriptorPool,
+        tutorialShader1.graphicsPipeline.descriptorSetLayout
     );
-    vulkanRenderer.shaderMap[&tutorialShader2].push_back(&cube);
-
-    tutorialShader1.graphicsPipeline.createGraphicsPipeline(
-        vulkanRenderer.device.device,
-        vulkanRenderer.swapChain.imageFormat,
-        vulkanRenderer.depthAttachment.depthFormat,
-        tutorialShader1.shaderModule
-    );
-
-    tutorialShader2.graphicsPipeline.createGraphicsPipeline(
-        vulkanRenderer.device.device,
-        vulkanRenderer.swapChain.imageFormat,
-        vulkanRenderer.depthAttachment.depthFormat,
-        tutorialShader2.shaderModule
-    );
+    vulkanRenderer.shaderMap[&tutorialShader1].push_back(&gameObject);
 
     glm::vec3 camPos { 0.0f, 0.0f, -6.0f };
 
@@ -89,11 +62,6 @@ int main() {
         );
 
         tutorialShader1.updateShaderData(
-            vulkanRenderer.syncObjects.frameIndex,
-            camPos
-        );
-
-        tutorialShader2.updateShaderData(
             vulkanRenderer.syncObjects.frameIndex,
             camPos
         );
@@ -144,8 +112,7 @@ int main() {
         glfwPollEvents();
     }
 
-    vulkanRenderer.cleanUp();
-
+    vulkanRenderer.cleanUp(models);
 
     return 0;
 }
