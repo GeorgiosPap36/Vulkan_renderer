@@ -4,13 +4,6 @@ Shader::Shader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &sla
     loadShader(device, slangSession, shaderPath);
 }
 
-Shader::Shader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession,
-    const VmaAllocator &allocator, const size_t &shaderDataSize, const char *shaderPath) {
-
-    loadShader(device, slangSession, shaderPath);
-    createShaderBuffers(device, allocator, shaderDataSize);
-}
-
 void Shader::loadShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath) {
     const Slang::ComPtr<slang::IModule> slangModule{
         slangSession->loadModuleFromSource("triangle", shaderPath, nullptr, nullptr)
@@ -26,14 +19,14 @@ void Shader::loadShader(const VkDevice &device, const Slang::ComPtr<slang::ISess
     HelperMethods::chk(vkCreateShaderModule(device, &shaderModuleCI, nullptr, &shaderModule));
 }
 
-// TODO: Maybe this should be moved to when creating adding an SSBO binding...
-void Shader::createShaderBuffers(const VkDevice &device, const VmaAllocator &allocator, const size_t &shaderDataSize) {
+void Shader::createShaderBuffers(const VkDevice &device, const VmaAllocator &allocator,
+        std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> &shaderDataBuffers, const size_t &shaderDataSize) {
 
     for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
         VkBufferCreateInfo uBufferCI{
             .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
             .size = shaderDataSize,
-            .usage = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT
+            .usage = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
         };
         VmaAllocationCreateInfo uBufferAllocCI{
             .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_HOST_ACCESS_ALLOW_TRANSFER_INSTEAD_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,
@@ -53,15 +46,19 @@ void Shader::recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> 
 
 }
 
+void Shader::createDescriptorSet(const VkDevice &device, const VkDescriptorPool &descriptorPool, GameObject &gameObject, uint32_t frameIndex) {
+
+}
+
 std::vector<VkDescriptorSetLayoutBinding> Shader::getLayoutBindings() {
     return std::vector<VkDescriptorSetLayoutBinding>();
 }
 
-void Shader::cleanUp(const VkDevice &device, const VmaAllocator &allocator) {
+std::vector<VkDescriptorPoolSize> Shader::getPoolSizes() {
+    return std::vector<VkDescriptorPoolSize>();
+}
 
-    for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-        vmaDestroyBuffer(allocator, shaderDataBuffers[i].buffer, shaderDataBuffers[i].allocation);
-    }
+void Shader::cleanUp(const VkDevice &device, const VmaAllocator &allocator) {
     vkDestroyShaderModule(device, shaderModule, nullptr);
 
     // Destroy pipelines

@@ -4,14 +4,16 @@ struct VSInput {
     float2 UV;
 };
 
-Sampler2D textures[];
+struct MVP {
+    float4x4 view;
+    float4x4 projection;
+}
 
 struct ShaderData {
-    float4x4 projection;
-    float4x4 view;
     float4x4 model[3];
     float4 lightPos;
     uint32_t selected;
+    uint32_t padding[3];
 };
 
 struct VSOutput {
@@ -24,18 +26,27 @@ struct VSOutput {
     uint32_t InstanceIndex;
 };
 
+[[vk::binding(0, 0)]]
+Sampler2D textures[3];
+
+[[vk::binding(1, 0)]]
+StructuredBuffer<ShaderData> shaderData;
+
+[[vk::push_constant]]
+MVP mvpMatrices;
+
 [shader("vertex")]
-VSOutput vertexMain(VSInput input, uniform ShaderData *shaderData, uint instanceIndex : SV_VulkanInstanceID) {
+VSOutput vertexMain(VSInput input, uint instanceIndex : SV_VulkanInstanceID) {
     VSOutput output;
-    float4x4 modelMat = shaderData->model[instanceIndex];
-    output.Normal = mul((float3x3)mul(shaderData->view, modelMat), input.Normal);
+    float4x4 modelMat = shaderData[0].model[instanceIndex];
+    output.Normal = mul((float3x3)mul(mvpMatrices.view, modelMat), input.Normal);
     output.UV = input.UV;
-    output.Pos = mul(shaderData->projection, mul(shaderData->view, mul(modelMat, float4(input.Pos.xyz, 1.0))));
-    output.Factor = (shaderData->selected == instanceIndex ? 3.0f : 1.0f);
+    output.Pos = mul(mvpMatrices.projection, mul(mvpMatrices.view, mul(modelMat, float4(input.Pos.xyz, 1.0))));
+    output.Factor = (shaderData[0].selected == instanceIndex ? 3.0f : 1.0f);
     output.InstanceIndex = instanceIndex;
     // Calculate view vectors required for lighting
-    float4 fragPos = mul(mul(shaderData->view, modelMat), float4(input.Pos.xyz, 1.0));
-    output.LightVec = shaderData->lightPos.xyz - fragPos.xyz;
+    float4 fragPos = mul(mul(mvpMatrices.view, modelMat), float4(input.Pos.xyz, 1.0));
+    output.LightVec = shaderData[0].lightPos.xyz - fragPos.xyz;
     output.ViewVec = -fragPos.xyz;
     return output;
 }

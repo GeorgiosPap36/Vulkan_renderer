@@ -17,31 +17,41 @@
 #include "../VulkanRenderer/Model/GameObject.h"
 
 
-struct ShaderData {
-    glm::mat4 projection;
-    glm::mat4 view;
+struct alignas(16) ShaderData {
     glm::mat4 model[3];
     glm::vec4 lightPos{ 0.0f, -10.0f, 10.0f, 0.0f };
     uint32_t selected{1};
+    uint32_t padding[3]{};
+};
+
+struct MVP {
+    glm::mat4 view;
+    glm::mat4 projection;
 };
 
 class TutorialShader : public Shader {
 
 public:
     ShaderData shaderData {};
+    std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> shaderDataBuffers {};
 
-    TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath);
-    TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const VmaAllocator &allocator,
-        const size_t &shaderDataSize, const char* shaderPath);
-    TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const VmaAllocator &allocator,
+    // Since MVP will be passed as push constant we don't need ShaderDataBuffer
+    MVP mvpMatrices {};
+
+    TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession,
         const VkFormat &imageFormat, const VkFormat &depthFormat,
-        const size_t &shaderDataSize, const char* shaderPath);
+        const VmaAllocator &allocator, const char* shaderPath);
 
     void updateShaderData(uint32_t frameIndex, glm::vec3 camPos);
 
     void recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> &gameObjects, uint32_t frameIndex) override;
 
+    void createDescriptorSet(const VkDevice &device, const VkDescriptorPool &descriptorPool, GameObject &gameObject, uint32_t frameIndex) override;
+
     std::vector<VkDescriptorSetLayoutBinding> getLayoutBindings() override;
+    std::vector<VkDescriptorPoolSize> getPoolSizes() override;
+
+    void cleanUp(const VkDevice &device, const VmaAllocator &allocator) override;
 };
 
 

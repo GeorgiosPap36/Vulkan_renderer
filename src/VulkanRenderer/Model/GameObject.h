@@ -24,15 +24,9 @@ public:
     Transform transform;
 
     std::vector<VkDescriptorImageInfo> textureDescriptors {};
-    VkDescriptorSet descriptorSetTex;
-
-    std::vector<VkDescriptorSet> descriptorSets;
+    VkDescriptorSet descriptorSet;
 
     GameObject(Model model);
-
-    void createTextureDescriptors(const VkDevice &device, const VkDescriptorPool &descriptorPool, const VkDescriptorSetLayout &descriptorSetLayoutTex);
-
-    void createDataDescriptor();
 
     void cleanUp();
 

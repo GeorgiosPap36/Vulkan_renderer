@@ -29,7 +29,6 @@ public:
     CommandPool commandPool;
     DescriptorPool descriptorPool;
 
-    // TODO: It should be GameObject
     std::unordered_map<Shader*, std::vector<GameObject*>> shaderMap;
 
     VulkanRenderer();

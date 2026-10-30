@@ -17,11 +17,13 @@ void GraphicsPipeline::createDescriptorSetLayout(const VkDevice &device, const s
     HelperMethods::chk(vkCreateDescriptorSetLayout(device, &descLayoutCI, nullptr, &descriptorSetLayout));
 }
 
-void GraphicsPipeline::createGraphicsPipeline(const VkDevice &device, const VkFormat &imageFormat, const VkFormat &depthFormat, VkShaderModule &shaderModule) {
+void GraphicsPipeline::createGraphicsPipeline(const VkDevice &device, const VkFormat &imageFormat, const VkFormat &depthFormat, VkShaderModule &shaderModule,
+    uint32_t pushConstantSize) {
 
     VkPushConstantRange pushConstantRange {
         .stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
-        .size = sizeof(VkDeviceAddress)
+        .offset = 0,
+        .size = pushConstantSize
     };
     VkPipelineLayoutCreateInfo pipelineLayoutCI {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,

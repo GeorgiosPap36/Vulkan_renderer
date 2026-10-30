@@ -1,15 +1,33 @@
 #include "DescriptorPool.h"
 
-void DescriptorPool::createDescriptorPool(const VkDevice &device, uint32_t size) {
-    VkDescriptorPoolSize poolSize{
-        .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-        .descriptorCount = size
-    };
+void DescriptorPool::createDescriptorPool(const VkDevice &device, const std::unordered_map<Shader*, std::vector<GameObject*>> &shaderMap) {
+
+    uint32_t totalSets = 0;
+
+    std::unordered_map<VkDescriptorType, uint32_t> poolSizePerType;
+    for (const auto& [shader, models]: shaderMap) {
+
+        totalSets += static_cast<uint32_t>(models.size());
+
+        for (auto& pool : shader->getPoolSizes()) {
+            poolSizePerType[pool.type] += models.size() * pool.descriptorCount;
+        }
+    }
+
+    VkDescriptorPoolSize poolSizes[poolSizePerType.size()];
+    uint32_t i = 0;
+    for (const auto& [poolType, size] : poolSizePerType) {
+        poolSizes[i++] = {
+            .type = poolType,
+            .descriptorCount = size
+        };
+    }
+
     VkDescriptorPoolCreateInfo descPoolCI{
         .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
-        .maxSets = 1,
-        .poolSizeCount = 1,
-        .pPoolSizes = &poolSize
+        .maxSets = totalSets,
+        .poolSizeCount = static_cast<uint32_t>(poolSizePerType.size()),
+        .pPoolSizes = poolSizes
     };
     HelperMethods::chk(vkCreateDescriptorPool(device, &descPoolCI, nullptr, &descriptorPool));
 }

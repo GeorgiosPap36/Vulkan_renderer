@@ -11,16 +11,10 @@ int main() {
     TutorialShader tutorialShader1(
         vulkanRenderer.device.device,
         vulkanRenderer.slangContext.slangSession,
-        vulkanRenderer.allocator.allocator,
         vulkanRenderer.swapChain.imageFormat,
         vulkanRenderer.depthAttachment.depthFormat,
-        sizeof(TutorialShader::shaderData),
+        vulkanRenderer.allocator.allocator,
         "../shaders/TestShader.slang"
-    );
-
-    vulkanRenderer.descriptorPool.createDescriptorPool(
-        vulkanRenderer.device.device,
-        3
     );
 
     std::vector<const char*> texturesToLoad;
@@ -39,14 +33,20 @@ int main() {
         texturesToLoad
     );
     models.push_back(&model);
-
     GameObject gameObject(model);
-    gameObject.createTextureDescriptors(
+    vulkanRenderer.shaderMap[&tutorialShader1].push_back(&gameObject);
+
+    vulkanRenderer.descriptorPool.createDescriptorPool(
+        vulkanRenderer.device.device,
+        vulkanRenderer.shaderMap
+    );
+
+    tutorialShader1.createDescriptorSet(
         vulkanRenderer.device.device,
         vulkanRenderer.descriptorPool.descriptorPool,
-        tutorialShader1.graphicsPipeline.descriptorSetLayout
+        gameObject,
+        vulkanRenderer.syncObjects.frameIndex
     );
-    vulkanRenderer.shaderMap[&tutorialShader1].push_back(&gameObject);
 
     glm::vec3 camPos { 0.0f, 0.0f, -6.0f };
 

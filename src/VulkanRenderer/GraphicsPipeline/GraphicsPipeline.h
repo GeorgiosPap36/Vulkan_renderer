@@ -21,7 +21,7 @@ public:
     GraphicsPipeline();
 
     void createDescriptorSetLayout(const VkDevice &device, const std::vector<VkDescriptorSetLayoutBinding> &layoutBindings);
-    void createGraphicsPipeline(const VkDevice &device, const VkFormat &imageFormat, const VkFormat &depthFormat, VkShaderModule &shaderModule);
+    void createGraphicsPipeline(const VkDevice &device, const VkFormat &imageFormat, const VkFormat &depthFormat, VkShaderModule &shaderModule, uint32_t pushConstantSize);
 };
 
 
