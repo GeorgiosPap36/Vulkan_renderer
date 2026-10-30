@@ -28,26 +28,11 @@ void TutorialShader::recordCommands(VkCommandBuffer&cb, const std::vector<GameOb
         vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline.pipeline);
         VkDeviceSize vOffset = 0;
 
-        // this can bind array of descriptorSets
-        // Bind texture
-        // vkCmdBindDescriptorSets(
-        //     cb,
-        //     VK_PIPELINE_BIND_POINT_GRAPHICS,
-        //     graphicsPipeline.pipelineLayout,
-        //     0,
-        //     1,
-        //     &gameObject->descriptorSetTex,
-        //     0,
-        //     nullptr
-        // );
-
         vkCmdBindVertexBuffers(cb, 0, 1, &gameObject->model.vBuffer, &vOffset);
         vkCmdBindIndexBuffer(cb, gameObject->model.vBuffer, gameObject->model.vBufferSize, VK_INDEX_TYPE_UINT16);
 
-        // Push constants
         vkCmdPushConstants(cb, graphicsPipeline.pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(MVP), &mvpMatrices);
 
-        // Bind DescriptorSet
         vkCmdBindDescriptorSets(
             cb,
             VK_PIPELINE_BIND_POINT_GRAPHICS,
