@@ -35,45 +35,56 @@ add_library(volk STATIC dependencies/volk/volk.c)
 target_include_directories(volk PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/volk
 )
-target_compile_definitions(volk PRIVATE VK_NO_PROTOTYPES)
+target_compile_definitions(volk PUBLIC VK_NO_PROTOTYPES)
 target_link_libraries(volk PUBLIC Vulkan::Vulkan)
+
+# Vulkan Renderer
+set(VULKAN_RENDERER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/VulkanRenderer)
+set(VULKAN_RENDERER_SOURCES
+        ${VULKAN_RENDERER_DIR}/VulkanRenderer.cpp
+        ${VULKAN_RENDERER_DIR}/Helper/HelperMethods.cpp
+        ${VULKAN_RENDERER_DIR}/Device/Device.cpp
+        ${VULKAN_RENDERER_DIR}/Window/WindowSurface.cpp
+        ${VULKAN_RENDERER_DIR}/SwapChain/SwapChain.cpp
+        ${VULKAN_RENDERER_DIR}/DepthAttachment/DepthAttachment.cpp
+        ${VULKAN_RENDERER_DIR}/SyncObjects/SynchronizationObjects.cpp
+        ${VULKAN_RENDERER_DIR}/CommandPool/CommandPool.cpp
+        ${VULKAN_RENDERER_DIR}/GraphicsPipeline/GraphicsPipeline.cpp
+        ${VULKAN_RENDERER_DIR}/VulkanInstance/VulkanInstance.cpp
+        ${VULKAN_RENDERER_DIR}/DescriptorPool/DescriptorPool.cpp
+        ${VULKAN_RENDERER_DIR}/Allocator/Allocator.cpp
+        ${VULKAN_RENDERER_DIR}/Shader/SlangContext.cpp
+        ${VULKAN_RENDERER_DIR}/Shader/Shader.cpp
+        ${VULKAN_RENDERER_DIR}/Model/Model.cpp
+        ${VULKAN_RENDERER_DIR}/Model/GameObject.cpp
+        ${VULKAN_RENDERER_DIR}/Camera/CameraController.cpp
+        ${VULKAN_RENDERER_DIR}/Scene/Scene.cpp
+)
+add_library(vulkan_renderer STATIC ${VULKAN_RENDERER_SOURCES})
+target_include_directories(vulkan_renderer PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/vma
+        ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/tinyobj
+)
+target_link_libraries(vulkan_renderer PUBLIC
+        volk
+        ktx
+        glfw
+        glm::glm
+        slang::slang
+)
 
 # Application
 set(SOURCES
         src/main.cpp
-        src/VulkanRenderer/VulkanRenderer.cpp
-        src/VulkanRenderer/Helper/HelperMethods.cpp
-        src/VulkanRenderer/Device/Device.cpp
-        src/VulkanRenderer/Window/WindowSurface.cpp
-        src/VulkanRenderer/SwapChain/SwapChain.cpp
-        src/VulkanRenderer/DepthAttachment/DepthAttachment.cpp
-        src/VulkanRenderer/SyncObjects/SynchronizationObjects.cpp
-        src/VulkanRenderer/CommandPool/CommandPool.cpp
-        src/VulkanRenderer/GraphicsPipeline/GraphicsPipeline.cpp
-        src/VulkanRenderer/VulkanInstance/VulkanInstance.cpp
-        src/VulkanRenderer/DescriptorPool/DescriptorPool.cpp
-        src/VulkanRenderer/Allocator/Allocator.cpp
-        src/VulkanRenderer/Shader/SlangContext.cpp
-        src/VulkanRenderer/Shader/Shader.cpp
-        src/VulkanRenderer/Model/Model.cpp
-        src/VulkanRenderer/Model/GameObject.cpp
 
         src/Shaders/TutorialShader.cpp
 )
 
 add_executable(${NAME} ${SOURCES})
 
-target_include_directories(${NAME} PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/vma
-        ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/tinyobj
-)
-
-target_compile_definitions(${PROJECT_NAME} PRIVATE VK_NO_PROTOTYPES)
 target_compile_features(${NAME} PRIVATE cxx_std_20)
+
 target_link_libraries(${NAME} PRIVATE
-        volk
-        ktx
-        glfw
-        glm::glm
-        slang::slang
+        vulkan_renderer
 )
