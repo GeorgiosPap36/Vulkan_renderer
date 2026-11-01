@@ -22,7 +22,6 @@ set(KTX_SOURCES
         ${KTX_DIR}/lib/filestream.c
         ${KTX_DIR}/lib/vkloader.c
 )
-
 add_library(ktx STATIC ${KTX_SOURCES})
 target_include_directories(ktx PUBLIC
         ${KTX_DIR}/include
@@ -80,11 +79,8 @@ set(SOURCES
 
         src/Shaders/TutorialShader.cpp
 )
-
 add_executable(${NAME} ${SOURCES})
-
 target_compile_features(${NAME} PRIVATE cxx_std_20)
-
 target_link_libraries(${NAME} PRIVATE
         vulkan_renderer
 )
