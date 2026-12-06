@@ -6,7 +6,10 @@
 int main() {
     std::cout << "Starting application" << std::endl;
 
-    VulkanRenderer vulkanRenderer;
+    CameraController camera({ 0.0f, 0.0f, -6.0f });
+    Scene scene(camera);
+
+    VulkanRenderer vulkanRenderer(scene);
 
     TutorialShader tutorialShader1(
         vulkanRenderer.device.device,
@@ -33,7 +36,7 @@ int main() {
         texturesToLoad
     );
     models.push_back(&model);
-    GameObject gameObject(model);
+    GameObject gameObject(model, 3);
     vulkanRenderer.shaderMap[&tutorialShader1].push_back(&gameObject);
 
     vulkanRenderer.descriptorPool.createDescriptorPool(
@@ -48,8 +51,6 @@ int main() {
         vulkanRenderer.syncObjects.frameIndex
     );
 
-    glm::vec3 camPos { 0.0f, 0.0f, -6.0f };
-
     double lastTime = glfwGetTime();
 
     while (!glfwWindowShouldClose(vulkanRenderer.windowSurface.window)) {
@@ -63,7 +64,7 @@ int main() {
 
         tutorialShader1.updateShaderData(
             vulkanRenderer.syncObjects.frameIndex,
-            camPos
+            vulkanRenderer.scene.camera.cameraPos
         );
 
         vulkanRenderer.commandPool.recordCommands(
@@ -91,7 +92,7 @@ int main() {
         // Poll events
         double elapsedTime = glfwGetTime() - lastTime;
         lastTime = glfwGetTime();
-        camPos = vulkanRenderer.processInputs(vulkanRenderer.windowSurface.window, camPos);
+        // update camera pos
 
         vulkanRenderer.swapChain.recreateSwapChain(
             vulkanRenderer.windowSurface.surface,

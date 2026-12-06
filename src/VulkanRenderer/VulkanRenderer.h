@@ -1,6 +1,9 @@
 #ifndef VULKAN_RENDERER_H
 #define VULKAN_RENDERER_H
 
+#include <iostream>
+#include <format>
+
 #include "VulkanInstance/VulkanInstance.h"
 #include "Window/WindowSurface.h"
 #include "Device/Device.h"
@@ -12,6 +15,7 @@
 #include "CommandPool/CommandPool.h"
 #include "DescriptorPool/DescriptorPool.h"
 #include "Model/GameObject.h"
+#include "Scene/Scene.h"
 
 #include "VulkanConfig.h"
 
@@ -27,16 +31,25 @@ public:
     SlangContext slangContext;
     SynchronizationObjects syncObjects;
     CommandPool commandPool;
-    DescriptorPool descriptorPool;
+    DescriptorPool descriptorPool{};
+    Scene scene;
 
     std::unordered_map<Shader*, std::vector<GameObject*>> shaderMap;
 
-    VulkanRenderer();
+    VulkanRenderer(Scene &scene);
 
-    glm::vec3 processInputs(GLFWwindow* window, glm::vec3 camPos);
-    void cleanUp(std::vector<Model*> &models);
+    void loop();
+    void cleanUp(const std::vector<Model*> &models);
 
 private:
+    double deltaTime = 0;
+    uint64_t frames = 0;
+    uint64_t updates = 0;
+
+    void update();
+    void render(double interpolation);
+    void displayFPSAndUPS(double &displayTimer);
+
     void setUpRenderer();
 
 };

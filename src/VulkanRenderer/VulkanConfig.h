@@ -7,6 +7,8 @@
 #define WIDTH 1280
 #define HEIGHT 720
 
+#define SEC_PER_UPDATE 1.0 / 30.0
+
 #define MAX_FRAMES_IN_FLIGHT 2
 
 #define ENABLE_VALIDATION_LAYERS true

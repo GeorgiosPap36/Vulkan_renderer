@@ -24,7 +24,7 @@ public:
     Transform transform;
 
     std::vector<VkDescriptorImageInfo> textureDescriptors {};
-    VkDescriptorSet descriptorSet;
+    VkDescriptorSet descriptorSet {};
 
     GameObject(Model model);
 

@@ -2,27 +2,38 @@
 
 #include <ranges>
 
-VulkanRenderer::VulkanRenderer() {
+VulkanRenderer::VulkanRenderer(Scene &scene) : scene(scene) {
     setUpRenderer();
+
+    scene.start();
 }
 
-glm::vec3 VulkanRenderer::processInputs(GLFWwindow *window, glm::vec3 camPos) {
-    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-        glfwSetWindowShouldClose(window, true);
+void VulkanRenderer::loop() {
+    double displayTimer = 0;
+    double lastCounter = glfwGetTime();
+    double current = 0;
+    double lag = 0.0;
 
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        return camPos + glm::vec3(0, 0, 1);
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        return camPos - glm::vec3(0, 0, 1);
-    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        return camPos + glm::vec3(1, 0, 0);
-    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        return camPos - glm::vec3(1, 0, 0);
+    while (!glfwWindowShouldClose(windowSurface.window)) {
+        current = glfwGetTime();
+        deltaTime = current - lastCounter;
+        lastCounter = current;
+        lag += deltaTime;
 
-    return camPos;
+        while (lag >= SEC_PER_UPDATE) {
+            update();
+            lag -= SEC_PER_UPDATE;
+        }
+
+        render(lag / SEC_PER_UPDATE);
+
+        displayFPSAndUPS(displayTimer);
+
+        glfwPollEvents();
+    }
 }
 
-void VulkanRenderer::cleanUp(std::vector<Model*> &models) {
+void VulkanRenderer::cleanUp(const std::vector<Model*> &models) {
     HelperMethods::chk(vkDeviceWaitIdle(device.device));
 
     // Destroy fences, semaphores and shader buffers
@@ -113,4 +124,38 @@ void VulkanRenderer::setUpRenderer() {
       device.device,
       device.queueFamily
     );
+}
+
+void VulkanRenderer::update() {
+    updates++;
+
+    if (WindowSurface::keyboard[GLFW_KEY_ESCAPE]) {
+        glfwSetWindowShouldClose(windowSurface.window, true);
+    }
+
+    scene.update(SEC_PER_UPDATE, WindowSurface::keyboard, WindowSurface::mouseMovement);
+
+    WindowSurface::mouseMovement = glm::vec2(0.0f);
+}
+
+void VulkanRenderer::render(double interpolation) {
+    frames++;
+
+    // glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+    // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    scene.render(interpolation);
+
+    // glfwSwapBuffers(window);
+}
+
+void VulkanRenderer::displayFPSAndUPS(double &displayTimer) {
+    displayTimer += deltaTime;
+    if (displayTimer >= 1.0){
+        const std::string newTitle = std::format("{} - FPS: {} - UPS: {}", WINDOW_TITLE, std::to_string(frames), std::to_string(updates));
+        glfwSetWindowTitle(windowSurface.window, newTitle.c_str());
+        frames = 0;
+        updates = 0;
+        displayTimer = 0;
+    }
 }

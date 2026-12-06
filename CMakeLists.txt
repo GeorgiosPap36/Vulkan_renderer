@@ -79,7 +79,8 @@ set(SOURCES
 
         src/Shaders/TutorialShader.cpp
 )
-add_executable(${NAME} ${SOURCES})
+add_executable(${NAME} ${SOURCES}
+        src/Scene/TestScene.cpp)
 target_compile_features(${NAME} PRIVATE cxx_std_20)
 target_link_libraries(${NAME} PRIVATE
         vulkan_renderer
