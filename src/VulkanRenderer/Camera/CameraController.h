@@ -16,10 +16,10 @@ public:
 
     CameraController(glm::vec3 camPos);
 
-    void processInputs(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement);
+    virtual void processInputs(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement) = 0;
 
 private:
-    void processMouseMovement();
+    virtual void processMouseMovement() = 0;
 };
 
 

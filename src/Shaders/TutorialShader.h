@@ -42,7 +42,7 @@ public:
         const VkFormat &imageFormat, const VkFormat &depthFormat,
         const VmaAllocator &allocator, const char* shaderPath);
 
-    void updateShaderData(uint32_t frameIndex, glm::vec3 camPos);
+    void updateShaderData(uint32_t frameIndex, glm::vec3 camPos) override;
 
     void recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> &gameObjects, uint32_t frameIndex) override;
 

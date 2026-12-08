@@ -76,11 +76,11 @@ target_link_libraries(vulkan_renderer PUBLIC
 # Application
 set(SOURCES
         src/main.cpp
-
+        src/Scene/TestScene.cpp
         src/Shaders/TutorialShader.cpp
+        src/Camera/TestCameraController.cpp
 )
-add_executable(${NAME} ${SOURCES}
-        src/Scene/TestScene.cpp)
+add_executable(${NAME} ${SOURCES})
 target_compile_features(${NAME} PRIVATE cxx_std_20)
 target_link_libraries(${NAME} PRIVATE
         vulkan_renderer

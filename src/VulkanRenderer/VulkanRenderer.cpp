@@ -1,11 +1,17 @@
 #include "VulkanRenderer.h"
 
+#include <iostream>
+#include <format>
 #include <ranges>
 
-VulkanRenderer::VulkanRenderer(Scene &scene) : scene(scene) {
+VulkanRenderer::VulkanRenderer(Scene *scene) : scene(scene) {
     setUpRenderer();
 
-    scene.start();
+    this->scene->start(*this);
+
+    loop();
+
+    cleanUp();
 }
 
 void VulkanRenderer::loop() {
@@ -31,58 +37,6 @@ void VulkanRenderer::loop() {
 
         glfwPollEvents();
     }
-}
-
-void VulkanRenderer::cleanUp(const std::vector<Model*> &models) {
-    HelperMethods::chk(vkDeviceWaitIdle(device.device));
-
-    // Destroy fences, semaphores and shader buffers
-    for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-        vkDestroyFence(device.device, syncObjects.fences[i], nullptr);
-        vkDestroySemaphore(device.device, syncObjects.imageAcquiredSemaphores[i], nullptr);
-    }
-
-    // Destroy render semaphores
-    for (auto& semaphore : syncObjects.renderCompleteSemaphores) {
-        vkDestroySemaphore(device.device, semaphore, nullptr);
-    }
-
-    for (const auto &shader: shaderMap | std::views::keys) {
-        shader->cleanUp(device.device, allocator.allocator);
-    }
-
-    // Destroy textures
-    for (const auto& model : models) {
-        model->cleanUp(device.device, allocator.allocator);
-    }
-
-    descriptorPool.cleanUp(device.device);
-
-    // Destroy swapChain and swapChain images
-    for (auto imageView : swapChain.swapChainImageViews) {
-        vkDestroyImageView(device.device, imageView, nullptr);
-    }
-    vkDestroySwapchainKHR(device.device, swapChain.swapChain, nullptr);
-
-    // Destroy depth image, image view
-    vmaDestroyImage(allocator.allocator, depthAttachment.depthImage, depthAttachment.depthImageAllocation);
-    vkDestroyImageView(device.device, depthAttachment.depthImageView, nullptr);
-
-    // Destroy the surface, command pool and allocator
-    vkDestroySurfaceKHR(vulkanInstance.instance, windowSurface.surface, nullptr);
-    vkDestroyCommandPool(device.device, commandPool.commandPool, nullptr);
-    vmaDestroyAllocator(allocator.allocator);
-
-    // Destroy device, debugMessenger and instance
-    vkDestroyDevice(device.device, nullptr);
-    if (vulkanInstance.debugMessenger != VK_NULL_HANDLE) {
-        vkDestroyDebugUtilsMessengerEXT(vulkanInstance.instance, vulkanInstance.debugMessenger, nullptr);
-    }
-    vkDestroyInstance(vulkanInstance.instance, nullptr);
-
-    // Terminate glfw
-    glfwDestroyWindow(windowSurface.window);
-    glfwTerminate();
 }
 
 void VulkanRenderer::setUpRenderer() {
@@ -133,7 +87,7 @@ void VulkanRenderer::update() {
         glfwSetWindowShouldClose(windowSurface.window, true);
     }
 
-    scene.update(SEC_PER_UPDATE, WindowSurface::keyboard, WindowSurface::mouseMovement);
+    scene->update(SEC_PER_UPDATE, WindowSurface::keyboard, WindowSurface::mouseMovement);
 
     WindowSurface::mouseMovement = glm::vec2(0.0f);
 }
@@ -141,12 +95,59 @@ void VulkanRenderer::update() {
 void VulkanRenderer::render(double interpolation) {
     frames++;
 
-    // glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
-    // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    syncObjects.waitOnFence(device.device);
 
-    scene.render(interpolation);
+    swapChain.acquireNextImage(
+        device.device,
+        syncObjects.imageAcquiredSemaphores[syncObjects.frameIndex]
+    );
 
-    // glfwSwapBuffers(window);
+    scene->render(interpolation);
+
+    for (const auto &shader: shaderMap | std::views::keys) {
+        shader->updateShaderData(
+            syncObjects.frameIndex,
+            scene->camera.cameraPos
+        );
+    }
+
+    commandPool.recordCommands(
+            syncObjects.frameIndex,
+            swapChain.swapChainImages[swapChain.imageIndex],
+            swapChain.swapChainImageViews[swapChain.imageIndex],
+            depthAttachment.depthImage,
+            depthAttachment.depthImageView,
+            shaderMap
+        );
+
+    commandPool.submitCommands(
+        syncObjects.frameIndex,
+        device.queue,
+        syncObjects.imageAcquiredSemaphores[swapChain.imageIndex],
+        syncObjects.renderCompleteSemaphores[swapChain.imageIndex],
+        syncObjects.fences[swapChain.imageIndex]
+    );
+
+    swapChain.presentImage(
+        syncObjects.renderCompleteSemaphores[swapChain.imageIndex],
+        device.queue
+    );
+
+    swapChain.recreateSwapChain(
+            windowSurface.surface,
+            device.deviceIndex,
+            device.devices,
+            device.device,
+            device.surfaceCaps,
+            allocator.allocator,
+            depthAttachment.depthImage,
+            depthAttachment.depthFormat,
+            depthAttachment.depthImageView,
+            depthAttachment.depthImageAllocation,
+            depthAttachment.depthImageCI,
+            syncObjects.renderCompleteSemaphores,
+            syncObjects.semaphoreCI
+        );
 }
 
 void VulkanRenderer::displayFPSAndUPS(double &displayTimer) {
@@ -158,4 +159,57 @@ void VulkanRenderer::displayFPSAndUPS(double &displayTimer) {
         updates = 0;
         displayTimer = 0;
     }
+}
+
+void VulkanRenderer::cleanUp() {
+    HelperMethods::chk(vkDeviceWaitIdle(device.device));
+
+    // Destroy fences, semaphores and shader buffers
+    for (auto i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+        vkDestroyFence(device.device, syncObjects.fences[i], nullptr);
+        vkDestroySemaphore(device.device, syncObjects.imageAcquiredSemaphores[i], nullptr);
+    }
+
+    // Destroy render semaphores
+    for (auto& semaphore : syncObjects.renderCompleteSemaphores) {
+        vkDestroySemaphore(device.device, semaphore, nullptr);
+    }
+
+    for (const auto &shader: shaderMap | std::views::keys) {
+        // TODO: Collect and clear models
+        shader->cleanUp(device.device, allocator.allocator);
+    }
+
+    // Destroy textures
+    for (const auto& model : scene->models) {
+        model->cleanUp(device.device, allocator.allocator);
+    }
+
+    descriptorPool.cleanUp(device.device);
+
+    // Destroy swapChain and swapChain images
+    for (auto imageView : swapChain.swapChainImageViews) {
+        vkDestroyImageView(device.device, imageView, nullptr);
+    }
+    vkDestroySwapchainKHR(device.device, swapChain.swapChain, nullptr);
+
+    // Destroy depth image, image view
+    vmaDestroyImage(allocator.allocator, depthAttachment.depthImage, depthAttachment.depthImageAllocation);
+    vkDestroyImageView(device.device, depthAttachment.depthImageView, nullptr);
+
+    // Destroy the surface, command pool and allocator
+    vkDestroySurfaceKHR(vulkanInstance.instance, windowSurface.surface, nullptr);
+    vkDestroyCommandPool(device.device, commandPool.commandPool, nullptr);
+    vmaDestroyAllocator(allocator.allocator);
+
+    // Destroy device, debugMessenger and instance
+    vkDestroyDevice(device.device, nullptr);
+    if (vulkanInstance.debugMessenger != VK_NULL_HANDLE) {
+        vkDestroyDebugUtilsMessengerEXT(vulkanInstance.instance, vulkanInstance.debugMessenger, nullptr);
+    }
+    vkDestroyInstance(vulkanInstance.instance, nullptr);
+
+    // Terminate glfw
+    glfwDestroyWindow(windowSurface.window);
+    glfwTerminate();
 }

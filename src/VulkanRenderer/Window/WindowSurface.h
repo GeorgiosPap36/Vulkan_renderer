@@ -21,7 +21,7 @@ public:
     GLFWwindow* window = nullptr;
     VkSurfaceKHR surface;
 
-    static std::map<int, bool> keyboard;
+    inline static std::map<int, bool> keyboard;
     inline static glm::vec2 lastMousePos {WIDTH / 2.0f, HEIGHT / 2.0f};
     inline static glm::vec2 mouseMovement{};
     inline static bool firstMouse = true;

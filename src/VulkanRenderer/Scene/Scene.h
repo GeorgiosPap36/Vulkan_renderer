@@ -2,21 +2,26 @@
 #define SCENE_H
 
 #include <map>
+#include <memory>
 
 #include "../Camera/CameraController.h"
+#include "../Model/Model.h"
+
+class VulkanRenderer;
 
 class Scene {
 
 public:
     CameraController& camera;
+    std::vector<std::unique_ptr<Model>> models;
 
     Scene(CameraController& camera);
 
-    void start();
+    virtual void start(VulkanRenderer& vulkanRenderer) = 0;
 
-    void render(double &interpolation);
+    virtual void render(double &interpolation) = 0;
 
-    void update(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement);
+    virtual void update(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement) = 0;
 };
 
 

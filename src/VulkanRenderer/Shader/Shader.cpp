@@ -42,6 +42,9 @@ void Shader::createShaderBuffers(const VkDevice &device, const VmaAllocator &all
     }
 }
 
+void Shader::updateShaderData(const uint32_t frameIndex, const glm::vec3 camPos) {
+}
+
 void Shader::recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> &gameObjects, uint32_t frameIndex) {
 
 }

@@ -26,6 +26,8 @@ public:
     void createShaderBuffers(const VkDevice &device, const VmaAllocator &allocator,
         std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> &shaderDataBuffers, const size_t &shaderDataSize);
 
+    virtual void updateShaderData(const uint32_t frameIndex, const glm::vec3 camPos);
+
     virtual void recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> &gameObjects, uint32_t frameIndex);
 
     virtual void createDescriptorSet(const VkDevice &device, const VkDescriptorPool &descriptorPool, GameObject &gameObject, uint32_t frameIndex);
