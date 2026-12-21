@@ -48,7 +48,7 @@ set(VULKAN_RENDERER_SOURCES
         ${VULKAN_RENDERER_DIR}/DepthAttachment/DepthAttachment.cpp
         ${VULKAN_RENDERER_DIR}/SyncObjects/SynchronizationObjects.cpp
         ${VULKAN_RENDERER_DIR}/CommandPool/CommandPool.cpp
-        ${VULKAN_RENDERER_DIR}/GraphicsPipeline/GraphicsPipeline.cpp
+        ${VULKAN_RENDERER_DIR}/Pipeline/GraphicsPipeline.cpp
         ${VULKAN_RENDERER_DIR}/VulkanInstance/VulkanInstance.cpp
         ${VULKAN_RENDERER_DIR}/DescriptorPool/DescriptorPool.cpp
         ${VULKAN_RENDERER_DIR}/Allocator/Allocator.cpp
@@ -58,6 +58,9 @@ set(VULKAN_RENDERER_SOURCES
         ${VULKAN_RENDERER_DIR}/Model/GameObject.cpp
         ${VULKAN_RENDERER_DIR}/Camera/CameraController.cpp
         ${VULKAN_RENDERER_DIR}/Scene/Scene.cpp
+        ${VULKAN_RENDERER_DIR}/Shader/GraphicsShader.cpp
+        ${VULKAN_RENDERER_DIR}/Shader/ComputeShader.cpp
+        ${VULKAN_RENDERER_DIR}/Pipeline/ComputePipeline.cpp
 )
 add_library(vulkan_renderer STATIC ${VULKAN_RENDERER_SOURCES})
 target_include_directories(vulkan_renderer PUBLIC

@@ -3,7 +3,7 @@
 
 #include "VulkanRenderer/Scene/Scene.h"
 
-#include "Shaders/TutorialShader.h"
+#include "Shaders/TutorialShader.cpp"
 
 #include "VulkanRenderer/VulkanRenderer.h"
 

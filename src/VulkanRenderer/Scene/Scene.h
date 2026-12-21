@@ -12,10 +12,12 @@ class VulkanRenderer;
 class Scene {
 
 public:
+
     CameraController& camera;
     std::vector<std::unique_ptr<Model>> models;
 
     Scene(CameraController& camera);
+    virtual ~Scene() = 0;
 
     virtual void start(VulkanRenderer& vulkanRenderer) = 0;
 

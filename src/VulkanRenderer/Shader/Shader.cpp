@@ -42,31 +42,6 @@ void Shader::createShaderBuffers(const VkDevice &device, const VmaAllocator &all
     }
 }
 
-void Shader::updateShaderData(const uint32_t frameIndex, const glm::vec3 camPos) {
-}
-
-void Shader::recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> &gameObjects, uint32_t frameIndex) {
-
-}
-
-void Shader::createDescriptorSet(const VkDevice &device, const VkDescriptorPool &descriptorPool, GameObject &gameObject, uint32_t frameIndex) {
-
-}
-
-std::vector<VkDescriptorSetLayoutBinding> Shader::getLayoutBindings() {
-    return std::vector<VkDescriptorSetLayoutBinding>();
-}
-
-std::vector<VkDescriptorPoolSize> Shader::getPoolSizes() {
-    return std::vector<VkDescriptorPoolSize>();
-}
-
 void Shader::cleanUp(const VkDevice &device, const VmaAllocator &allocator) {
     vkDestroyShaderModule(device, shaderModule, nullptr);
-
-    // Destroy pipelines
-    vkDestroyPipeline(device, graphicsPipeline.pipeline, nullptr);
-    vkDestroyPipelineLayout(device, graphicsPipeline.pipelineLayout, nullptr);
-
-    vkDestroyDescriptorSetLayout(device, graphicsPipeline.descriptorSetLayout, nullptr);
 }
