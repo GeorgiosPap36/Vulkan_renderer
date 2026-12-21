@@ -15,7 +15,7 @@ public:
     glm::vec3 cameraPos;
 
     CameraController(glm::vec3 camPos);
-    virtual ~CameraController() = 0;
+    virtual ~CameraController() = default;
 
     virtual void processInputs(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement) = 0;
 

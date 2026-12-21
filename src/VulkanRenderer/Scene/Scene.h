@@ -17,7 +17,7 @@ public:
     std::vector<std::unique_ptr<Model>> models;
 
     Scene(CameraController& camera);
-    virtual ~Scene() = 0;
+    virtual ~Scene() = default;
 
     virtual void start(VulkanRenderer& vulkanRenderer) = 0;
 
