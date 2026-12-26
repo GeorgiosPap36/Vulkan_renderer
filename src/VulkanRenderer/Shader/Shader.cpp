@@ -1,5 +1,7 @@
 #include "Shader.h"
 
+#include <array>
+
 Shader::Shader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char *shaderPath) {
     loadShader(device, slangSession, shaderPath);
 }

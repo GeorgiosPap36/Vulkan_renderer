@@ -1,6 +1,8 @@
 #ifndef TUTORIAL_SHADER_H
 #define TUTORIAL_SHADER_H
 
+#include <array>
+
 #include <volk.h>
 
 #include <glm/glm.hpp>

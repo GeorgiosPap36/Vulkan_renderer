@@ -2,6 +2,7 @@
 #define DESCRIPTOR_POOL_H
 
 #include <vector>
+#include <unordered_map>
 #include <ranges>
 
 #include <volk.h>

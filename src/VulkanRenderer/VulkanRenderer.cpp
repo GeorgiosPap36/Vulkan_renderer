@@ -123,9 +123,9 @@ void VulkanRenderer::render(double interpolation) {
     commandPool.submitCommands(
         syncObjects.frameIndex,
         device.queue,
-        syncObjects.imageAcquiredSemaphores[swapChain.imageIndex],
+        syncObjects.imageAcquiredSemaphores[syncObjects.frameIndex],
         syncObjects.renderCompleteSemaphores[swapChain.imageIndex],
-        syncObjects.fences[swapChain.imageIndex]
+        syncObjects.fences[syncObjects.frameIndex]
     );
 
     swapChain.presentImage(

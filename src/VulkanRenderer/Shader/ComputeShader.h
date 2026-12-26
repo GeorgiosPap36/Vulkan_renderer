@@ -1,7 +1,7 @@
 #ifndef COMPUTE_SHADER_H
 #define COMPUTE_SHADER_H
 
-#include "shader.h"
+#include "Shader.h"
 #include "../Pipeline/ComputePipeline.h"
 
 class ComputeShader : public Shader {
