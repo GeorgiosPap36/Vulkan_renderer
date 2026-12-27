@@ -1,14 +1,16 @@
 #ifndef GAME_OBJECT_H
 #define GAME_OBJECT_H
 
+#include <array>
+
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/string_cast.hpp>
 
-
 #include "Model.h"
+#include "VulkanRenderer/VulkanConfig.h"
 
 struct Transform {
     glm::vec3 position;
@@ -24,7 +26,7 @@ public:
     Transform transform;
 
     std::vector<VkDescriptorImageInfo> textureDescriptors {};
-    VkDescriptorSet descriptorSet {};
+    std::array<VkDescriptorSet, MAX_FRAMES_IN_FLIGHT> descriptorSets;
 
     GameObject(Model model);
 

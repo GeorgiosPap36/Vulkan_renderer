@@ -8,7 +8,8 @@
 #include <volk.h>
 
 #include "../VulkanConfig.h"
-#include "../Shader/Shader.h"
+#include "../Shader/GraphicsShader.h"
+#include "../Shader/ComputeShader.h"
 #include "../Shader/ShaderStructs.h"
 #include "../Model/GameObject.h"
 #include "../Helper/HelperMethods.h"
@@ -27,7 +28,8 @@ public:
     void recordCommands(uint32_t &frameIndex,
         VkImage &swapChainImage, VkImageView &swapChainImageView,
         VkImage &depthImage, VkImageView &depthImageView,
-        std::unordered_map<Shader*, std::vector<GameObject*>> shaderMap);
+        std::unordered_map<GraphicsShader*, std::vector<GameObject*>> &shaderMap,
+        std::vector<ComputeShader*> &computeShaders);
 
     void submitCommands(uint32_t &frameIndex, const VkQueue &queue, const VkSemaphore &imageAcquireSemaphore,
         const VkSemaphore &renderCompleteSemaphore, const VkFence &fence) const;

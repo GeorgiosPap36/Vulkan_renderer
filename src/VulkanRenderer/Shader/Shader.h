@@ -27,10 +27,6 @@ public:
 
     virtual void updateShaderData(uint32_t frameIndex, glm::vec3 camPos) = 0;
 
-    virtual void recordCommands(VkCommandBuffer &cb, const std::vector<GameObject*> &gameObjects, uint32_t frameIndex) = 0;
-
-    virtual void createDescriptorSet(const VkDevice &device, const VkDescriptorPool &descriptorPool, GameObject &gameObject, uint32_t frameIndex) = 0;
-
     virtual std::vector<VkDescriptorSetLayoutBinding> getLayoutBindings() = 0;
     virtual std::vector<VkDescriptorPoolSize> getPoolSizes() = 0;
 

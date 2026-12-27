@@ -7,16 +7,26 @@ Shader::Shader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &sla
 }
 
 void Shader::loadShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath) {
-    const Slang::ComPtr<slang::IModule> slangModule{
-        slangSession->loadModuleFromSource("triangle", shaderPath, nullptr, nullptr)
+
+    Slang::ComPtr<slang::IModule> slangModule{
+        slangSession->loadModuleFromSource(shaderPath, shaderPath, nullptr, nullptr)
     };
+
+    if (!slangModule) {
+        throw std::runtime_error(std::string("Failed to load Slang module: ") + shaderPath);
+    }
+
+    Slang::ComPtr<slang::IEntryPoint> entryPoint;
     Slang::ComPtr<ISlangBlob> spirv;
-    slangModule->getTargetCode(0, spirv.writeRef());
+    SlangResult res = slangModule->getTargetCode(0, spirv.writeRef());
+    if (SLANG_FAILED(res) || !spirv || spirv->getBufferSize() == 0) {
+        throw std::runtime_error(std::string("Failed to get SPIR-V target code for: ") + shaderPath);
+    }
 
     const VkShaderModuleCreateInfo shaderModuleCI{
         .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
         .codeSize = spirv->getBufferSize(),
-        .pCode = (uint32_t*)spirv->getBufferPointer()
+        .pCode = static_cast<const uint32_t*>(spirv->getBufferPointer())
     };
     HelperMethods::chk(vkCreateShaderModule(device, &shaderModuleCI, nullptr, &shaderModule));
 }

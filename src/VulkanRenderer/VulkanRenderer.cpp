@@ -87,7 +87,7 @@ void VulkanRenderer::update() {
         glfwSetWindowShouldClose(windowSurface.window, true);
     }
 
-    scene->update(SEC_PER_UPDATE, WindowSurface::keyboard, WindowSurface::mouseMovement);
+    scene->update(SEC_PER_UPDATE, WindowSurface::keyboard, WindowSurface::mouseMovement, syncObjects.frameIndex);
 
     WindowSurface::mouseMovement = glm::vec2(0.0f);
 }
@@ -97,15 +97,26 @@ void VulkanRenderer::render(double interpolation) {
 
     syncObjects.waitOnFence(device.device);
 
+    // for (const auto& computeShader : computeShaders) {
+    //     computeShader->results(syncObjects.frameIndex);
+    // }
+
     swapChain.acquireNextImage(
         device.device,
         syncObjects.imageAcquiredSemaphores[syncObjects.frameIndex]
     );
 
-    scene->render(interpolation);
+    scene->render(interpolation, syncObjects.frameIndex);
 
-    for (const auto &shader: shaderMap | std::views::keys) {
+    for (const auto &shader: graphicsShaders | std::views::keys) {
         shader->updateShaderData(
+            syncObjects.frameIndex,
+            scene->camera.cameraPos
+        );
+    }
+
+    for (const auto& computeShader : computeShaders) {
+        computeShader->updateShaderData(
             syncObjects.frameIndex,
             scene->camera.cameraPos
         );
@@ -117,7 +128,8 @@ void VulkanRenderer::render(double interpolation) {
             swapChain.swapChainImageViews[swapChain.imageIndex],
             depthAttachment.depthImage,
             depthAttachment.depthImageView,
-            shaderMap
+            graphicsShaders,
+            computeShaders
         );
 
     commandPool.submitCommands(
@@ -175,9 +187,13 @@ void VulkanRenderer::cleanUp() {
         vkDestroySemaphore(device.device, semaphore, nullptr);
     }
 
-    for (const auto &shader: shaderMap | std::views::keys) {
+    for (const auto &shader: graphicsShaders | std::views::keys) {
         // TODO: Collect and clear models
         shader->cleanUp(device.device, allocator.allocator);
+    }
+
+    for (const auto &computeShader : computeShaders) {
+        computeShader->cleanUp(device.device, allocator.allocator);
     }
 
     // Destroy textures

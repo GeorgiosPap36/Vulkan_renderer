@@ -80,7 +80,7 @@ public:
                 graphicsPipeline.pipelineLayout,
                 0,
                 1,
-                &gameObject->descriptorSet,
+                &gameObject->descriptorSets[frameIndex],
                 0,
                 nullptr
             );
@@ -89,8 +89,7 @@ public:
         }
     }
 
-    void createDescriptorSet(const VkDevice &device, const VkDescriptorPool &descriptorPool, GameObject &gameObject, uint32_t frameIndex) override  {
-
+    void createDescriptorSet(const VkDevice &device, const VkDescriptorPool &descriptorPool, GameObject &gameObject) override  {
         if (gameObject.model.textures.empty()) {
             std::cout << "No textures! Will not created descriptors" << std::endl;
         }
@@ -102,43 +101,45 @@ public:
            });
         }
 
-        VkDescriptorSetAllocateInfo descSetAlloc{
-            .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
-            .descriptorPool = descriptorPool,
-            .descriptorSetCount = 1,
-            .pSetLayouts = &graphicsPipeline.descriptorSetLayout
-        };
-        HelperMethods::chk(vkAllocateDescriptorSets(device, &descSetAlloc, &gameObject.descriptorSet));
+        for (int frameIndex = 0; frameIndex < MAX_FRAMES_IN_FLIGHT; frameIndex++) {
+            VkDescriptorSetAllocateInfo descSetAlloc{
+                .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
+                .descriptorPool = descriptorPool,
+                .descriptorSetCount = 1,
+                .pSetLayouts = &graphicsPipeline.descriptorSetLayout
+            };
+            HelperMethods::chk(vkAllocateDescriptorSets(device, &descSetAlloc, &gameObject.descriptorSets[frameIndex]));
 
-        VkDescriptorBufferInfo bufferInfo{
-            .buffer = shaderDataBuffers[frameIndex].buffer,
-            .offset = 0,
-            .range = sizeof(ShaderData)
-        };
+            VkDescriptorBufferInfo bufferInfo{
+                .buffer = shaderDataBuffers[frameIndex].buffer,
+                .offset = 0,
+                .range = sizeof(ShaderData)
+            };
 
-        VkWriteDescriptorSet writes[2]{};
+            VkWriteDescriptorSet writes[2]{};
 
-        // Textures
-        writes[0] = {
-            .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-            .dstSet = gameObject.descriptorSet,
-            .dstBinding = 0,
-            .descriptorCount = static_cast<uint32_t>(gameObject.textureDescriptors.size()),
-            .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-            .pImageInfo = gameObject.textureDescriptors.data()
-        };
+            // Textures
+            writes[0] = {
+                .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+                .dstSet = gameObject.descriptorSets[frameIndex],
+                .dstBinding = 0,
+                .descriptorCount = static_cast<uint32_t>(gameObject.textureDescriptors.size()),
+                .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+                .pImageInfo = gameObject.textureDescriptors.data()
+            };
 
-        // Shader data
-        writes[1]= {
-            .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-            .dstSet = gameObject.descriptorSet,
-            .dstBinding = 1,
-            .descriptorCount = 1,
-            .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-            .pBufferInfo = &bufferInfo
-        };
+            // Shader data
+            writes[1]= {
+                .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+                .dstSet = gameObject.descriptorSets[frameIndex],
+                .dstBinding = 1,
+                .descriptorCount = 1,
+                .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+                .pBufferInfo = &bufferInfo
+            };
 
-        vkUpdateDescriptorSets(device, 2, writes, 0, nullptr);
+            vkUpdateDescriptorSets(device, 2, writes, 0, nullptr);
+        }
     }
 
     std::vector<VkDescriptorSetLayoutBinding> getLayoutBindings() override  {

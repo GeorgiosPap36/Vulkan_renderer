@@ -6,7 +6,7 @@ void SlangContext::createSlangSession() {
         std::to_array<slang::TargetDesc>({
             {
                 .format = SLANG_SPIRV,
-                .profile = slangGlobalSession->findProfile("spirv_1_4")
+                .profile = slangGlobalSession->findProfile("spirv_1_6")
             }
         })
     };

@@ -4,12 +4,14 @@
 #include "VulkanRenderer/Scene/Scene.h"
 
 #include "Shaders/TutorialShader.cpp"
+#include "Shaders/TutorialComputeShader.cpp"
 
 #include "VulkanRenderer/VulkanRenderer.h"
 
 class TestScene : public Scene {
 
 std::unique_ptr<TutorialShader> tutorialShader;
+std::unique_ptr<TutorialComputeShader> tutorialComputeShader;
 std::unique_ptr<GameObject> gameObject;
 
 public:
@@ -45,27 +47,41 @@ public:
         models.push_back(std::move(model));
         gameObject = std::make_unique<GameObject>(*models.back());
 
-        vulkanRenderer.shaderMap[tutorialShader.get()].push_back(gameObject.get());
-        std::cout << "Shader map: " << vulkanRenderer.shaderMap.size() << std::endl;
+        vulkanRenderer.graphicsShaders[tutorialShader.get()].push_back(gameObject.get());
+        std::cout << "Shader map: " << vulkanRenderer.graphicsShaders.size() << std::endl;
+
+        tutorialComputeShader = std::make_unique<TutorialComputeShader>(
+            vulkanRenderer.device.device,
+            vulkanRenderer.slangContext.slangSession,
+            vulkanRenderer.allocator.allocator,
+            "../shaders/TestComputeShader.slang"
+        );
+
+        vulkanRenderer.computeShaders.push_back(tutorialComputeShader.get());
 
         vulkanRenderer.descriptorPool.createDescriptorPool(
             vulkanRenderer.device.device,
-            vulkanRenderer.shaderMap
+            vulkanRenderer.graphicsShaders,
+            vulkanRenderer.computeShaders
         );
 
         tutorialShader->createDescriptorSet(
             vulkanRenderer.device.device,
             vulkanRenderer.descriptorPool.descriptorPool,
-            *gameObject,
-            vulkanRenderer.syncObjects.frameIndex
+            *gameObject
+        );
+
+        tutorialComputeShader->createDescriptorSets(
+            vulkanRenderer.device.device,
+            vulkanRenderer.descriptorPool.descriptorPool
         );
     }
 
-    void render(double &interpolation) override {
-
+    void render(double &interpolation, uint32_t frameIndex) override {
+        tutorialComputeShader->results(frameIndex);
     }
 
-    void update(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement) override {
+    void update(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement, uint32_t frameIndex) override {
         camera.processInputs(dt, keyboard, mouseMovement);
     }
 

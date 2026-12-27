@@ -82,6 +82,7 @@ set(SOURCES
         src/Scene/TestScene.cpp
         src/Shaders/TutorialShader.cpp
         src/Camera/TestCameraController.cpp
+        src/Shaders/TutorialComputeShader.cpp
 )
 add_executable(${NAME} ${SOURCES})
 target_compile_features(${NAME} PRIVATE cxx_std_20)

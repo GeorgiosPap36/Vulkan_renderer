@@ -27,7 +27,8 @@ void CommandPool::createCommandPool(const VkDevice &device, const uint32_t &queu
 void CommandPool::recordCommands(uint32_t &frameIndex,
     VkImage &swapChainImage, VkImageView &swapChainImageView,
     VkImage &depthImage, VkImageView &depthImageView,
-    std::unordered_map<Shader*, std::vector<GameObject*>> shaderMap) {
+    std::unordered_map<GraphicsShader*, std::vector<GameObject*>> &graphicsShaderMap,
+    std::vector<ComputeShader*> &computeShaders) {
 
     cb = commandBuffers[frameIndex];
     HelperMethods::chk(vkResetCommandBuffer(cb, 0));
@@ -106,11 +107,31 @@ void CommandPool::recordCommands(uint32_t &frameIndex,
     VkRect2D scissor{ .extent{ .width = WIDTH, .height = HEIGHT } };
     vkCmdSetScissor(cb, 0, 1, &scissor);
 
-    for (const auto& [shader, gameObjects]  : shaderMap) {
+    for (const auto& [shader, gameObjects]  : graphicsShaderMap) {
         shader->recordCommands(cb, gameObjects, frameIndex);
     }
-
     vkCmdEndRendering(cb);
+
+    if (!computeShaders.empty()) {
+        for (const auto& computeShader : computeShaders) {
+            computeShader->recordCommands(cb, frameIndex);
+        }
+
+        VkMemoryBarrier2 computeBarrier{
+            .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2,
+            .srcStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
+            .srcAccessMask = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
+            .dstStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_2_HOST_BIT,
+            .dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_HOST_READ_BIT
+        };
+        VkDependencyInfo computeDep{
+            .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+            .memoryBarrierCount = 1,
+            .pMemoryBarriers = &computeBarrier
+        };
+        vkCmdPipelineBarrier2(cb, &computeDep);
+    }
+
     VkImageMemoryBarrier2 barrierPresent{
         .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
         .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,

@@ -13,6 +13,8 @@
 #include "SyncObjects/SynchronizationObjects.h"
 #include "CommandPool/CommandPool.h"
 #include "DescriptorPool/DescriptorPool.h"
+#include "Shader/GraphicsShader.h"
+#include "Shader/ComputeShader.h"
 #include "Model/GameObject.h"
 #include "Scene/Scene.h"
 
@@ -32,7 +34,8 @@ public:
     DescriptorPool descriptorPool{};
     std::unique_ptr<Scene> scene;
 
-    std::unordered_map<Shader*, std::vector<GameObject*>> shaderMap;
+    std::unordered_map<GraphicsShader*, std::vector<GameObject*>> graphicsShaders;
+    std::vector<ComputeShader*> computeShaders;
 
     VulkanRenderer(Scene *scene);
 
