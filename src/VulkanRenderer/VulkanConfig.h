@@ -7,7 +7,7 @@
 #define WIDTH 1280
 #define HEIGHT 720
 
-#define VSYNC false
+#define VSYNC true
 
 #define SEC_PER_UPDATE 1.0 / 30.0
 

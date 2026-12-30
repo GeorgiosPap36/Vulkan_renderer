@@ -62,7 +62,10 @@ public:
             nullptr
         );
 
-        vkCmdDispatch(cb, 64, 1, 1);
+        int groupCountX = WIDTH / 16;
+        int groupCountY = HEIGHT / 16;
+
+        vkCmdDispatch(cb, WIDTH, HEIGHT, 1);
     }
 
     bool isPostProcessing() override {
