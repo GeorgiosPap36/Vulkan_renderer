@@ -15,6 +15,11 @@ void SwapChain::createSwapChain(const VkSurfaceKHR &surface, const VkDevice &dev
         };
     }
 
+    VkPresentModeKHR presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
+    if (VSYNC) {
+        presentMode = VK_PRESENT_MODE_FIFO_KHR;
+    }
+
     swapChainCI = {
         .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
         .surface = surface,
@@ -26,7 +31,7 @@ void SwapChain::createSwapChain(const VkSurfaceKHR &surface, const VkDevice &dev
         .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
         .preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
         .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
-        .presentMode = VK_PRESENT_MODE_FIFO_KHR
+        .presentMode = presentMode
     };
 
     HelperMethods::chk(vkCreateSwapchainKHR(device, &swapChainCI, nullptr, &swapChain));

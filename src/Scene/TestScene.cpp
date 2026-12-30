@@ -3,15 +3,17 @@
 
 #include "VulkanRenderer/Scene/Scene.h"
 
-#include "Shaders/TutorialShader.cpp"
-#include "Shaders/TutorialComputeShader.cpp"
+#include "Shaders/TestGraphicsShader.cpp"
+#include "Shaders/TestComputeShader.cpp"
+#include "Shaders/TestChangeColorComputeShader.cpp"
 
 #include "VulkanRenderer/VulkanRenderer.h"
 
 class TestScene : public Scene {
 
-std::unique_ptr<TutorialShader> tutorialShader;
-std::unique_ptr<TutorialComputeShader> tutorialComputeShader;
+std::unique_ptr<TestGraphicsShader> testShader;
+std::unique_ptr<TestComputeShader> testComputeShader;
+std::unique_ptr<TestChangeColorComputeShader> testChangeColorComputeShader;
 std::unique_ptr<GameObject> gameObject;
 
 public:
@@ -20,7 +22,7 @@ public:
     }
 
     void start(VulkanRenderer &vulkanRenderer) override {
-        tutorialShader = std::make_unique<TutorialShader>(
+        testShader = std::make_unique<TestGraphicsShader>(
             vulkanRenderer.device.device,
             vulkanRenderer.slangContext.slangSession,
             vulkanRenderer.swapChain.imageFormat,
@@ -47,17 +49,24 @@ public:
         models.push_back(std::move(model));
         gameObject = std::make_unique<GameObject>(*models.back());
 
-        vulkanRenderer.graphicsShaders[tutorialShader.get()].push_back(gameObject.get());
+        vulkanRenderer.graphicsShaders[testShader.get()].push_back(gameObject.get());
         std::cout << "Shader map: " << vulkanRenderer.graphicsShaders.size() << std::endl;
 
-        tutorialComputeShader = std::make_unique<TutorialComputeShader>(
+        testComputeShader = std::make_unique<TestComputeShader>(
             vulkanRenderer.device.device,
             vulkanRenderer.slangContext.slangSession,
             vulkanRenderer.allocator.allocator,
             "../shaders/TestComputeShader.slang"
         );
+        vulkanRenderer.computeShaders.push_back(testComputeShader.get());
 
-        vulkanRenderer.computeShaders.push_back(tutorialComputeShader.get());
+        testChangeColorComputeShader = std::make_unique<TestChangeColorComputeShader>(
+            vulkanRenderer.device.device,
+            vulkanRenderer.slangContext.slangSession,
+            vulkanRenderer.allocator.allocator,
+            "../shaders/ChangeColorComputeShader.slang"
+        );
+        vulkanRenderer.computeShaders.push_back(testChangeColorComputeShader.get());
 
         vulkanRenderer.descriptorPool.createDescriptorPool(
             vulkanRenderer.device.device,
@@ -65,20 +74,25 @@ public:
             vulkanRenderer.computeShaders
         );
 
-        tutorialShader->createDescriptorSet(
+        testShader->createDescriptorSet(
             vulkanRenderer.device.device,
             vulkanRenderer.descriptorPool.descriptorPool,
             *gameObject
         );
 
-        tutorialComputeShader->createDescriptorSets(
+        testComputeShader->createDescriptorSets(
+            vulkanRenderer.device.device,
+            vulkanRenderer.descriptorPool.descriptorPool
+        );
+
+        testChangeColorComputeShader->createDescriptorSets(
             vulkanRenderer.device.device,
             vulkanRenderer.descriptorPool.descriptorPool
         );
     }
 
     void render(double &interpolation, uint32_t frameIndex) override {
-        tutorialComputeShader->results(frameIndex);
+        testComputeShader->results(frameIndex);
     }
 
     void update(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement, uint32_t frameIndex) override {

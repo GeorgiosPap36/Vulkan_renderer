@@ -1,5 +1,5 @@
-#ifndef TUTORIAL_COMPUTE_SHADER
-#define TUTORIAL_COMPUTE_SHADER
+#ifndef TEST_COMPUTE_SHADER
+#define TEST_COMPUTE_SHADER
 
 #include <vector>
 
@@ -19,7 +19,7 @@ struct PushConstants {
     int multipliedBy;
 };
 
-class TutorialComputeShader : public ComputeShader {
+class TestComputeShader : public ComputeShader {
 
 public:
     std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> shaderDataBuffers {};
@@ -27,12 +27,12 @@ public:
     PushConstants pushConstants {.multipliedBy = 3};
     ComputeData data {};
 
-    TutorialComputeShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession,
+    TestComputeShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession,
         const VmaAllocator &allocator, const char* shaderPath) :
 
         ComputeShader(device, slangSession, shaderPath) {
 
-        computePipeline.createDescriptorSetLayout(device, TutorialComputeShader::getLayoutBindings());
+        computePipeline.createDescriptorSetLayout(device, TestComputeShader::getLayoutBindings());
         computePipeline.createComputePipeline(device, shaderModule, sizeof(PushConstants));
 
         createShaderBuffers(device, allocator, shaderDataBuffers, sizeof(ComputeData));
@@ -77,6 +77,14 @@ public:
         vkCmdDispatch(cb, 64, 1, 1);
     }
 
+    void recordPostProcessingCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) override {
+        // Do nothing
+    }
+
+    bool isPostProcessing() override {
+        return false;
+    }
+
     void createDescriptorSets(const VkDevice &device, const VkDescriptorPool &descriptorPool) override  {
         for (int frameIndex = 0; frameIndex < MAX_FRAMES_IN_FLIGHT; frameIndex++) {
             VkDescriptorSetAllocateInfo descSetAlloc{
@@ -108,8 +116,6 @@ public:
 
     void results(uint32_t frameIndex) override {
         const auto &buf = shaderDataBuffers[frameIndex];
-
-        // vmaInvalidateAllocation(allocator, buf.allocation, 0, sizeof(ComputeData));
 
         ComputeData result{};
         std::memcpy(&result, buf.allocationInfo.pMappedData, sizeof(ComputeData));

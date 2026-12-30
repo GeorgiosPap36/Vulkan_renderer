@@ -1,5 +1,5 @@
-#ifndef TUTORIAL_SHADER_H
-#define TUTORIAL_SHADER_H
+#ifndef TEST_SHADER_H
+#define TEST_SHADER_H
 
 #include <array>
 
@@ -31,7 +31,7 @@ struct MVP {
     glm::mat4 projection;
 };
 
-class TutorialShader : public GraphicsShader {
+class TestGraphicsShader : public GraphicsShader {
 
 public:
     std::array<ShaderDataBuffer, MAX_FRAMES_IN_FLIGHT> shaderDataBuffers {};
@@ -41,13 +41,13 @@ public:
     // Since MVP will be passed as push constant we don't need ShaderDataBuffer
     MVP mvpMatrices {};
 
-    TutorialShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession,
+    TestGraphicsShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession,
         const VkFormat &imageFormat, const VkFormat &depthFormat,
         const VmaAllocator &allocator, const char* shaderPath) :
 
         GraphicsShader(device, slangSession, shaderPath) {
 
-        graphicsPipeline.createDescriptorSetLayout(device, TutorialShader::getLayoutBindings());
+        graphicsPipeline.createDescriptorSetLayout(device, TestGraphicsShader::getLayoutBindings());
         graphicsPipeline.createGraphicsPipeline(device, imageFormat, depthFormat, shaderModule, sizeof(MVP));
 
         createShaderBuffers(device, allocator, shaderDataBuffers, sizeof(ShaderData));

@@ -80,9 +80,10 @@ target_link_libraries(vulkan_renderer PUBLIC
 set(SOURCES
         src/main.cpp
         src/Scene/TestScene.cpp
-        src/Shaders/TutorialShader.cpp
+        src/Shaders/TestGraphicsShader.cpp
         src/Camera/TestCameraController.cpp
-        src/Shaders/TutorialComputeShader.cpp
+        src/Shaders/TestComputeShader.cpp
+        src/Shaders/TestChangeColorComputeShader.cpp
 )
 add_executable(${NAME} ${SOURCES})
 target_compile_features(${NAME} PRIVATE cxx_std_20)

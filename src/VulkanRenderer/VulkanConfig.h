@@ -7,6 +7,8 @@
 #define WIDTH 1280
 #define HEIGHT 720
 
+#define VSYNC false
+
 #define SEC_PER_UPDATE 1.0 / 30.0
 
 #define MAX_FRAMES_IN_FLIGHT 2

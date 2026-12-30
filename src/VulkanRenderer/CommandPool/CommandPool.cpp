@@ -112,9 +112,74 @@ void CommandPool::recordCommands(uint32_t &frameIndex,
     }
     vkCmdEndRendering(cb);
 
+    VkImageLayout currentSwapChainLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
+    VkPipelineStageFlags2 lastSwapChainStage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+    VkAccessFlags2 lastSwapChainAccess = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+
     if (!computeShaders.empty()) {
-        for (const auto& computeShader : computeShaders) {
-            computeShader->recordCommands(cb, frameIndex);
+        VkMemoryBarrier2 graphicsToCompute{
+            .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2,
+            .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+            .srcAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+            .dstStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
+            .dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT
+        };
+        VkDependencyInfo graphicsToComputeDep{
+            .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+            .memoryBarrierCount = 1,
+            .pMemoryBarriers = &graphicsToCompute
+        };
+        vkCmdPipelineBarrier2(cb, &graphicsToComputeDep);
+
+        for (int i = 0; i < computeShaders.size(); i++) {
+            auto& computeShader = computeShaders[i];
+
+            if (computeShader->isPostProcessing()) {
+
+                if (currentSwapChainLayout != VK_IMAGE_LAYOUT_GENERAL) {
+                    VkImageMemoryBarrier2 toGeneral{
+                        .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
+                        .srcStageMask = lastSwapChainStage,
+                        .srcAccessMask = lastSwapChainAccess,
+                        .dstStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
+                        .dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
+                        .oldLayout = currentSwapChainLayout,
+                        .newLayout = VK_IMAGE_LAYOUT_GENERAL,
+                        .image = swapChainImage,
+                        .subresourceRange{ .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1 }
+                    };
+                    VkDependencyInfo toGeneralDep{
+                        .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+                        .imageMemoryBarrierCount = 1,
+                        .pImageMemoryBarriers = &toGeneral
+                    };
+                    vkCmdPipelineBarrier2(cb, &toGeneralDep);
+
+                    currentSwapChainLayout = VK_IMAGE_LAYOUT_GENERAL;
+                    lastSwapChainStage = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+                    lastSwapChainAccess = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
+                }
+
+                computeShader->recordPostProcessingCommands(cb, frameIndex, swapChainImageView);
+
+                if (i + 1 < computeShaders.size()) {
+                    VkMemoryBarrier2 computeBarrier {
+                        .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2,
+                        .srcStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
+                        .srcAccessMask = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
+                        .dstStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_2_HOST_BIT,
+                        .dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_HOST_READ_BIT
+                    };
+                    VkDependencyInfo computeDep {
+                        .sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO,
+                        .memoryBarrierCount = 1,
+                        .pMemoryBarriers = &computeBarrier
+                    };
+                    vkCmdPipelineBarrier2(cb, &computeDep);
+                }
+            } else {
+                computeShader->recordCommands(cb, frameIndex);
+            }
         }
 
         VkMemoryBarrier2 computeBarrier{
@@ -134,11 +199,11 @@ void CommandPool::recordCommands(uint32_t &frameIndex,
 
     VkImageMemoryBarrier2 barrierPresent{
         .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
-        .srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-        .srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+        .srcStageMask = lastSwapChainStage,
+        .srcAccessMask = lastSwapChainAccess,
         .dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
         .dstAccessMask = 0,
-        .oldLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL,
+        .oldLayout = currentSwapChainLayout,
         .newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
         .image = swapChainImage,
         .subresourceRange{.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT, .levelCount = 1, .layerCount = 1 }

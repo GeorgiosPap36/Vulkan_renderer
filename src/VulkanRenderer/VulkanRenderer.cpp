@@ -97,10 +97,6 @@ void VulkanRenderer::render(double interpolation) {
 
     syncObjects.waitOnFence(device.device);
 
-    // for (const auto& computeShader : computeShaders) {
-    //     computeShader->results(syncObjects.frameIndex);
-    // }
-
     swapChain.acquireNextImage(
         device.device,
         syncObjects.imageAcquiredSemaphores[syncObjects.frameIndex]

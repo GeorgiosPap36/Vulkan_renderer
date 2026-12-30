@@ -16,6 +16,10 @@ public:
 
     virtual void recordCommands(VkCommandBuffer &cb, uint32_t frameIndex) = 0;
 
+    virtual void recordPostProcessingCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) = 0;
+
+    virtual bool isPostProcessing() = 0;
+
     virtual void createDescriptorSets(const VkDevice &device, const VkDescriptorPool &descriptorPool) = 0;
 
     virtual void results(uint32_t frameIndex) = 0;

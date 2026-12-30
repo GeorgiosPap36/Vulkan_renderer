@@ -1,6 +1,5 @@
 #include "GameObject.h"
 
-#include "../../Shaders/TutorialShader.cpp"
 
 GameObject::GameObject(Model model) : model(model){
     transform = {
