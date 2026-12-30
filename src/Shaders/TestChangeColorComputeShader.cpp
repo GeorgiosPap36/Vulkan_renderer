@@ -33,7 +33,7 @@ public:
         // Do nothing
     }
 
-    void recordPostProcessingCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) override {
+    void recordImageSpaceCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) override {
         VkDescriptorImageInfo imageInfo{
             .sampler = VK_NULL_HANDLE,
             .imageView = swapChainStorageView,
@@ -68,7 +68,7 @@ public:
         vkCmdDispatch(cb, WIDTH, HEIGHT, 1);
     }
 
-    bool isPostProcessing() override {
+    bool isImageSpaceShader() override {
         return true;
     }
 

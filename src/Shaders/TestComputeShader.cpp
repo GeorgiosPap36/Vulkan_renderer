@@ -77,11 +77,11 @@ public:
         vkCmdDispatch(cb, 64, 1, 1);
     }
 
-    void recordPostProcessingCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) override {
+    void recordImageSpaceCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) override {
         // Do nothing
     }
 
-    bool isPostProcessing() override {
+    bool isImageSpaceShader() override {
         return false;
     }
 
