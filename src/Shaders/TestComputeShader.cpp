@@ -51,7 +51,7 @@ public:
         memcpy(shaderDataBuffers[frameIndex].allocationInfo.pMappedData, &data, sizeof(data));
     }
 
-    void recordCommands(VkCommandBuffer &cb, uint32_t frameIndex) override  {
+    void recordCommands(const VkCommandBuffer &cb, const uint32_t &frameIndex, const VkImageView &swapChainStorageView) override  {
         vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, computePipeline.pipeline);
 
         vkCmdPushConstants(
@@ -75,10 +75,6 @@ public:
         );
 
         vkCmdDispatch(cb, 64, 1, 1);
-    }
-
-    void recordImageSpaceCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) override {
-        // Do nothing
     }
 
     bool isImageSpaceShader() override {

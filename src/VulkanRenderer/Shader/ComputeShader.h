@@ -14,9 +14,7 @@ public:
 
     ComputeShader(const VkDevice &device, const Slang::ComPtr<slang::ISession> &slangSession, const char* shaderPath);
 
-    virtual void recordCommands(VkCommandBuffer &cb, uint32_t frameIndex) = 0;
-
-    virtual void recordImageSpaceCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) = 0;
+    virtual void recordCommands(const VkCommandBuffer &cb, const uint32_t &frameIndex, const VkImageView &swapChainStorageView) = 0;
 
     virtual bool isImageSpaceShader() = 0;
 

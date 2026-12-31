@@ -29,11 +29,7 @@ public:
 
     }
 
-    void recordCommands(VkCommandBuffer &cb, uint32_t frameIndex) override  {
-        // Do nothing
-    }
-
-    void recordImageSpaceCommands(VkCommandBuffer &cb, uint32_t frameIndex, VkImageView swapChainStorageView) override {
+    void recordCommands(const VkCommandBuffer &cb, const uint32_t &frameIndex, const VkImageView &swapChainStorageView) override {
         VkDescriptorImageInfo imageInfo{
             .sampler = VK_NULL_HANDLE,
             .imageView = swapChainStorageView,
@@ -65,7 +61,7 @@ public:
         int groupCountX = WIDTH / 16;
         int groupCountY = HEIGHT / 16;
 
-        vkCmdDispatch(cb, WIDTH, HEIGHT, 1);
+        vkCmdDispatch(cb, groupCountX, groupCountY, 1);
     }
 
     bool isImageSpaceShader() override {

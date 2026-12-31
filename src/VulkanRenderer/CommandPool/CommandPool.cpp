@@ -160,7 +160,7 @@ void CommandPool::recordCommands(uint32_t &frameIndex,
                     lastSwapChainAccess = VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
                 }
 
-                computeShader->recordImageSpaceCommands(cb, frameIndex, swapChainImageView);
+                computeShader->recordCommands(cb, frameIndex, swapChainImageView);
 
                 if (i + 1 < computeShaders.size()) {
                     VkMemoryBarrier2 computeBarrier {
@@ -178,7 +178,7 @@ void CommandPool::recordCommands(uint32_t &frameIndex,
                     vkCmdPipelineBarrier2(cb, &computeDep);
                 }
             } else {
-                computeShader->recordCommands(cb, frameIndex);
+                computeShader->recordCommands(cb, frameIndex, swapChainImageView);
             }
         }
 
