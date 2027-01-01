@@ -61,6 +61,11 @@ void VulkanRenderer::setUpRenderer() {
       device.surfaceCaps
     );
 
+    swapChain.createOffScreenImage(
+        allocator.allocator,
+        device.device
+    );
+
     depthAttachment.createDepthAttachment(
         device.physicalDevice,
         device.device,
@@ -124,6 +129,8 @@ void VulkanRenderer::render(double interpolation) {
             swapChain.swapChainImageViews[swapChain.imageIndex],
             depthAttachment.depthImage,
             depthAttachment.depthImageView,
+            swapChain.offScreenImage,
+            swapChain.offScreenImageView,
             graphicsShaders,
             computeShaders
         );
@@ -203,6 +210,10 @@ void VulkanRenderer::cleanUp() {
     for (auto imageView : swapChain.swapChainImageViews) {
         vkDestroyImageView(device.device, imageView, nullptr);
     }
+
+    vmaDestroyImage(allocator.allocator, swapChain.offScreenImage, swapChain.offScreenImageAllocation);
+    vkDestroyImageView(device.device, swapChain.offScreenImageView, nullptr);
+
     vkDestroySwapchainKHR(device.device, swapChain.swapChain, nullptr);
 
     // Destroy depth image, image view

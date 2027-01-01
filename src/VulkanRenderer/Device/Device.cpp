@@ -27,6 +27,12 @@ void Device::chooseDeviceAndQueue(VkInstance &instance, VkSurfaceKHR &surface) {
     // Check surface capabilities
     HelperMethods::chk(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(devices[deviceIndex], surface, &surfaceCaps));
 
+    const bool swapChainSupportsStorage = (surfaceCaps.supportedUsageFlags & VK_IMAGE_USAGE_STORAGE_BIT) != 0;
+
+    if (!swapChainSupportsStorage) {
+        std::cerr << "Warning: swapChain does not support VK_IMAGE_USAGE_STORAGE_BIT" << std::endl;
+    }
+
     // Choose queueFamily
     uint32_t queueFamilyCount = 0;
     vkGetPhysicalDeviceQueueFamilyProperties(devices[deviceIndex], &queueFamilyCount, nullptr);

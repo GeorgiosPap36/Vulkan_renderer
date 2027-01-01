@@ -92,7 +92,7 @@ public:
     }
 
     void render(double &interpolation, uint32_t frameIndex) override {
-        testComputeShader->results(frameIndex);
+        // testComputeShader->results(frameIndex);
     }
 
     void update(double dt, std::map<int, bool> &keyboard, glm::vec2 mouseMovement, uint32_t frameIndex) override {

@@ -34,7 +34,7 @@ void SwapChain::createSwapChain(const VkSurfaceKHR &surface, const VkDevice &dev
         .imageColorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR,
         .imageExtent {.width = swapChainExtent.width, .height = swapChainExtent.height},
         .imageArrayLayers = 1,
-        .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+        .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
         .preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
         .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
         .presentMode = presentMode
@@ -128,6 +128,61 @@ void SwapChain::recreateSwapChain(const VkSurfaceKHR &surface, const uint32_t &d
             .subresourceRange = {.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT, .levelCount = 1, .layerCount = 1 }
         };
         HelperMethods::chk(vkCreateImageView(device, &viewCI, nullptr, &depthImageView));
+
+        destroyOffScreenImage(allocator, device);
+        createOffScreenImage(allocator, device);
+    }
+}
+
+void SwapChain::createOffScreenImage(const VmaAllocator &allocator, const VkDevice &device) {
+    VkExtent2D extent = swapChainCI.imageExtent;
+
+    VkImageCreateInfo imageCI{
+        .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+        .imageType = VK_IMAGE_TYPE_2D,
+        .format = VK_FORMAT_R8G8B8A8_UNORM,
+        .extent = { .width = extent.width, .height = extent.height, .depth = 1 },
+        .mipLevels = 1,
+        .arrayLayers = 1,
+        .samples = VK_SAMPLE_COUNT_1_BIT,
+        .tiling = VK_IMAGE_TILING_OPTIMAL,
+        .usage = VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+        .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+        .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
+    };
+
+    VmaAllocationCreateInfo allocCI{
+        .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT,
+        .usage = VMA_MEMORY_USAGE_AUTO
+    };
+
+    HelperMethods::chk(vmaCreateImage(allocator, &imageCI, &allocCI, &offScreenImage, &offScreenImageAllocation, nullptr));
+
+    VkImageViewCreateInfo viewCI{
+        .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+        .image = offScreenImage,
+        .viewType = VK_IMAGE_VIEW_TYPE_2D,
+        .format = VK_FORMAT_R8G8B8A8_UNORM,
+        .subresourceRange = {
+            .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+            .baseMipLevel = 0,
+            .levelCount = 1,
+            .baseArrayLayer = 0,
+            .layerCount = 1
+        }
+    };
+    HelperMethods::chk(vkCreateImageView(device, &viewCI, nullptr, &offScreenImageView));
+}
+
+void SwapChain::destroyOffScreenImage(const VmaAllocator &allocator, const VkDevice &device) {
+    if (offScreenImageView != VK_NULL_HANDLE) {
+        vkDestroyImageView(device, offScreenImageView, nullptr);
+        offScreenImageView = VK_NULL_HANDLE;
+    }
+    if (offScreenImage != VK_NULL_HANDLE) {
+        vmaDestroyImage(allocator, offScreenImage, offScreenImageAllocation);
+        offScreenImage = VK_NULL_HANDLE;
+        offScreenImageAllocation = VK_NULL_HANDLE;
     }
 }
 

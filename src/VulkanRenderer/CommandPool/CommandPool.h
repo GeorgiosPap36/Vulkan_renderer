@@ -26,6 +26,7 @@ public:
     void recordCommands(uint32_t &frameIndex,
         VkImage &swapChainImage, VkImageView &swapChainImageView,
         VkImage &depthImage, VkImageView &depthImageView,
+        VkImage &offScreenImage, VkImageView &offScreenImageView,
         std::unordered_map<GraphicsShader*, std::vector<GameObject*>> &shaderMap,
         std::vector<ComputeShader*> &computeShaders);
 
