@@ -1,7 +1,6 @@
 #ifndef WINDOW_SURFACE_H
 #define WINDOW_SURFACE_H
 
-#include <iostream>
 #include <map>
 
 #include <vulkan/vulkan.h>
@@ -12,8 +11,6 @@
 #include <glm/gtx/string_cast.hpp>
 
 #include "../VulkanConfig.h"
-#include "../SwapChain/SwapChain.h"
-#include "../Helper/HelperMethods.h"
 
 class WindowSurface {
 

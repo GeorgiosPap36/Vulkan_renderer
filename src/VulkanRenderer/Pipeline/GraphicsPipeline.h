@@ -4,10 +4,6 @@
 #include <vector>
 
 #include <vulkan/vulkan.h>
-#include <volk.h>
-
-#include "../VulkanConfig.h"
-#include "../Helper/HelperMethods.h"
 
 #include "../Model/Model.h"
 

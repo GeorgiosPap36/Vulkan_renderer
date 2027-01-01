@@ -23,10 +23,10 @@ class GameObject {
 
 public:
     Model model;
-    Transform transform;
+    Transform transform{};
 
     std::vector<VkDescriptorImageInfo> textureDescriptors {};
-    std::array<VkDescriptorSet, MAX_FRAMES_IN_FLIGHT> descriptorSets;
+    std::array<VkDescriptorSet, MAX_FRAMES_IN_FLIGHT> descriptorSets{};
 
     GameObject(Model model);
 

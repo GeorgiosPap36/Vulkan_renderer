@@ -1,5 +1,12 @@
 #include "DepthAttachment.h"
 
+#include <vector>
+
+#include <volk.h>
+
+#include "../VulkanConfig.h"
+#include "../Helper/HelperMethods.h"
+
 DepthAttachment::DepthAttachment() : depthImage(nullptr), depthImageView(nullptr), depthImageAllocation(nullptr), depthImageCI() {
 }
 

@@ -1,5 +1,7 @@
 #include "HelperMethods.h"
 
+#include <iostream>
+
 void HelperMethods::chk(const VkResult result) {
     if (result != VK_SUCCESS) {
         std::cerr << "Vulkan call returned an error (" << result << ")" << std::endl;

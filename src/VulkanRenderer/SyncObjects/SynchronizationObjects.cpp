@@ -1,5 +1,7 @@
 #include "SynchronizationObjects.h"
 
+#include <volk.h>
+
 SynchronizationObjects::SynchronizationObjects() : semaphoreCI() {
 }
 

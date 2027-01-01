@@ -1,5 +1,11 @@
 #include "SwapChain.h"
 
+#include <iostream>
+
+#include <volk.h>
+
+#include "../VulkanConfig.h"
+
 bool SwapChain::updateSwapChain = false;
 
 SwapChain::SwapChain() : swapChain(nullptr), swapChainCI() {

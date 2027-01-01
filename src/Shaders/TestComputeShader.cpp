@@ -1,6 +1,7 @@
 #ifndef TEST_COMPUTE_SHADER
 #define TEST_COMPUTE_SHADER
 
+#include <iostream>
 #include <vector>
 
 #include "slang/slang.h"

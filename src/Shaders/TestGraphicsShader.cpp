@@ -1,13 +1,13 @@
 #ifndef TEST_SHADER_H
 #define TEST_SHADER_H
 
+#include <iostream>
 #include <array>
 
 #include <volk.h>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/quaternion.hpp>
 
 #include "slang/slang.h"
 #include "slang/slang-com-ptr.h"

@@ -1,14 +1,8 @@
 #ifndef VULKAN_INSTANCE_H
 #define VULKAN_INSTANCE_H
 
-#include <vector>
 
 #include <vulkan/vulkan.h>
-
-#include <volk.h>
-
-#include "../Helper/HelperMethods.h"
-#include "../VulkanConfig.h"
 
 class VulkanInstance {
 

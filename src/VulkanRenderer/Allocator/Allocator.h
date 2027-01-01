@@ -1,8 +1,6 @@
 #ifndef ALLOCATOR_H
 #define ALLOCATOR_H
 
-#include <volk.h>
-
 #include "vk_mem_alloc.h"
 
 #include "../Helper/HelperMethods.h"

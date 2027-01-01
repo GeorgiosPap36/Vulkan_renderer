@@ -1,12 +1,9 @@
 #ifndef DEVICE_H
 #define DEVICE_H
 
-#include <iostream>
 #include <vector>
 
 #include <vulkan/vulkan.h>
-
-#include <volk.h>
 
 #include "../Helper/HelperMethods.h"
 

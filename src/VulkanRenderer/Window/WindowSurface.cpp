@@ -1,5 +1,10 @@
 #include "WindowSurface.h"
 
+#include <iostream>
+
+#include "../SwapChain/SwapChain.h"
+#include "../Helper/HelperMethods.h"
+
 WindowSurface::WindowSurface() : surface(nullptr) {
 }
 

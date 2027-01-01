@@ -1,5 +1,9 @@
 #include "GraphicsPipeline.h"
 
+#include <volk.h>
+
+#include "../Helper/HelperMethods.h"
+
 GraphicsPipeline::GraphicsPipeline() : pipelineLayout(nullptr), pipeline(nullptr), descriptorSetLayout(nullptr) {
 
 }

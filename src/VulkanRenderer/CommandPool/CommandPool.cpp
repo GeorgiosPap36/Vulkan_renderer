@@ -1,7 +1,10 @@
 #include "CommandPool.h"
 
+#include <volk.h>
+
 #include "../Model/GameObject.h"
 #include "../Window/WindowSurface.h"
+#include "../Helper/HelperMethods.h"
 
 CommandPool::CommandPool() : commandPool(nullptr), cb(nullptr) {
 

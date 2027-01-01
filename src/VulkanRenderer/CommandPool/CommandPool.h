@@ -5,14 +5,12 @@
 #include <unordered_map>
 
 #include <vulkan/vulkan.h>
-#include <volk.h>
+
 
 #include "../VulkanConfig.h"
 #include "../Shader/GraphicsShader.h"
 #include "../Shader/ComputeShader.h"
-#include "../Shader/ShaderStructs.h"
 #include "../Model/GameObject.h"
-#include "../Helper/HelperMethods.h"
 
 class CommandPool {
 

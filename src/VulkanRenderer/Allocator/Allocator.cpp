@@ -1,6 +1,8 @@
 #define VMA_IMPLEMENTATION
 #include "Allocator.h"
 
+#include <volk.h>
+
 Allocator::Allocator() : allocator(nullptr) {
 }
 

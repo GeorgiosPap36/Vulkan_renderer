@@ -2,6 +2,10 @@
 
 #include <unordered_map>
 
+#include <volk.h>
+
+#include "../Helper/HelperMethods.h"
+
 void DescriptorPool::createDescriptorPool(const VkDevice &device, const std::unordered_map<GraphicsShader*, std::vector<GameObject*>> &shaderMap,
     const std::vector<ComputeShader*> &computeShaders) {
 

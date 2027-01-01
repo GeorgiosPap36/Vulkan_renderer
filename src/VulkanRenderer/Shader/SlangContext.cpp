@@ -1,5 +1,9 @@
 #include "SlangContext.h"
 
+#include <array>
+
+#include "../Allocator/Allocator.h"
+
 void SlangContext::createSlangSession() {
     slang::createGlobalSession(slangGlobalSession.writeRef());
     auto slangTargets{
