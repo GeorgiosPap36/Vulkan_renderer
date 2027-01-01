@@ -80,8 +80,8 @@ target_link_libraries(vulkan_renderer PUBLIC
 set(SOURCES
         src/main.cpp
         src/Scene/TestScene.cpp
-        src/Shaders/TestGraphicsShader.cpp
         src/Camera/TestCameraController.cpp
+        src/Shaders/TestGraphicsShader.cpp
         src/Shaders/TestComputeShader.cpp
         src/Shaders/TestChangeColorComputeShader.cpp
 )

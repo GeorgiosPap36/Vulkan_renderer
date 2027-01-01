@@ -37,14 +37,36 @@ void Model::loadObj(VmaAllocator allocator, const char* objPath) {
     std::vector<tinyobj::material_t> materials;
     HelperMethods::chk(tinyobj::LoadObj(&attrib, &shapes, &materials, nullptr, nullptr, objPath));
 
-    for (auto& index : shapes[0].mesh.indices) {
-        Vertex v {
-            .pos = { attrib.vertices[index.vertex_index * 3], -attrib.vertices[index.vertex_index * 3 + 1], attrib.vertices[index.vertex_index * 3 + 2] },
-            .normal = { attrib.normals[index.normal_index * 3], -attrib.normals[index.normal_index * 3 + 1], attrib.normals[index.normal_index * 3 + 2] },
-            .uv = { attrib.texcoords[index.texcoord_index * 2], 1.0 - attrib.texcoords[index.texcoord_index * 2 + 1] }
-        };
-        vertices.push_back(v);
-        indices.push_back(indices.size());
+    for (const auto& shape : shapes) {
+        for (const auto& index : shape.mesh.indices) {
+            Vertex v{};
+
+            if (index.vertex_index >= 0) {
+                v.pos = {
+                    attrib.vertices[index.vertex_index * 3 + 0],
+                   -attrib.vertices[index.vertex_index * 3 + 1],
+                    attrib.vertices[index.vertex_index * 3 + 2]
+                };
+            }
+
+            if (index.normal_index >= 0) {
+                v.normal = {
+                    attrib.normals[index.normal_index * 3 + 0],
+                   -attrib.normals[index.normal_index * 3 + 1],
+                    attrib.normals[index.normal_index * 3 + 2]
+                };
+            }
+
+            if (index.texcoord_index >= 0) {
+                v.uv = {
+                    attrib.texcoords[index.texcoord_index * 2 + 0],
+                    1.0f - attrib.texcoords[index.texcoord_index * 2 + 1]
+                };
+            }
+
+            vertices.push_back(v);
+            indices.push_back(static_cast<uint32_t>(indices.size()));
+        }
     }
 
     std::cout << "Loaded model from path: " << objPath << "\n Vertices: " << vertices.size() << ", Indices: " << indices.size() << std::endl;
